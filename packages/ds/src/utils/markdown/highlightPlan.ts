@@ -1,4 +1,4 @@
-import { matchRanges, type MatchRange } from '../matchRanges';
+import { matchRanges, sliceRanges, type MatchRange } from '../matchRanges';
 import { textRunLayout } from './textRuns';
 
 export interface HighlightPlan {
@@ -6,21 +6,6 @@ export interface HighlightPlan {
   byText: Map<string, MatchRange[][]>;
   inTree: WeakSet<object>;
   byLabel: Map<string, MatchRange[]>;
-}
-
-function slice(
-  global: readonly MatchRange[],
-  start: number,
-  length: number,
-): MatchRange[] {
-  const end = start + length;
-  const local: MatchRange[] = [];
-  for (const range of global) {
-    const from = Math.max(range.start, start);
-    const to = Math.min(range.end, end);
-    if (from < to) local.push({ start: from - start, end: to - start });
-  }
-  return local;
 }
 
 export function buildHighlightPlan(
@@ -40,17 +25,17 @@ export function buildHighlightPlan(
   const global = matchRanges(joined, query);
   runs.forEach((text, index) => {
     plan.inTree.add(nodes[index]);
-    const local = slice(global, offsets[index], text.length);
+    const local = sliceRanges(global, offsets[index], text.length);
     if (local.length > 0) plan.byNode.set(nodes[index], local);
   });
   for (const run of detached) {
-    const local = slice(global, run.offset, run.text.length);
+    const local = sliceRanges(global, run.offset, run.text.length);
     const occurrences = plan.byText.get(run.text) ?? [];
     occurrences.push(local);
     plan.byText.set(run.text, occurrences);
   }
   for (const label of labels) {
-    const local = slice(global, label.offset, label.text.length);
+    const local = sliceRanges(global, label.offset, label.text.length);
     if (local.length > 0) plan.byLabel.set(label.text, local);
   }
   return { ast, plan };
