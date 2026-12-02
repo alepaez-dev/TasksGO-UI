@@ -576,7 +576,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">6/67 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">67/67 infos</a><span class="filter-pill ok" aria-disabled="true">331 stories ok</span></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">6/67 prop type errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">67/67 infos</a><span class="filter-pill ok" aria-disabled="true">332 stories ok</span></div>
   </div>
 </header>
 <main>
@@ -4928,7 +4928,7 @@ right?: ReactNode</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> HighlightedText</h2>
       <div class="badges">
-        <label for="c-27-components-highlightedtext-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-27-components-highlightedtext-props" class="badge ok as-toggle">3 prop types</label>
         <label for="c-27-components-highlightedtext-info" class="badge info as-toggle">1 info</label>
         <label for="c-27-components-highlightedtext-stories" class="badge ok as-toggle">7 stories</label>
         
@@ -4962,11 +4962,13 @@ right?: ReactNode</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">2 prop types</span>
+              <span class="badge ok">3 prop types</span>
             </div>
             <pre><code>Component: src/components/HighlightedText/HighlightedText.tsx::HighlightedText</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>query?: string = &#39;&#39;
+
+ranges?: unknown
 
 text: string</code></pre>
           </div>
@@ -5317,9 +5319,9 @@ size?: &#39;sm&#39; | &#39;md&#39; = &#39;md&#39;</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Markdown</h2>
       <div class="badges">
-        <label for="c-30-components-markdown-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-30-components-markdown-props" class="badge ok as-toggle">2 prop types</label>
         <label for="c-30-components-markdown-info" class="badge info as-toggle">1 info</label>
-        <label for="c-30-components-markdown-stories" class="badge ok as-toggle">9 stories</label>
+        <label for="c-30-components-markdown-stories" class="badge ok as-toggle">10 stories</label>
         
       </div>
     </div>
@@ -5351,11 +5353,13 @@ size?: &#39;sm&#39; | &#39;md&#39; = &#39;md&#39;</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">1 prop type</span>
+              <span class="badge ok">2 prop types</span>
             </div>
             <pre><code>Component: src/components/Markdown/Markdown.tsx::Markdown</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>source: string</code></pre>
+            <pre><code>query?: string = &#39;&#39;
+
+source: string</code></pre>
           </div>
         </div>
     
@@ -5506,6 +5510,25 @@ size?: &#39;sm&#39; | &#39;md&#39; = &#39;md&#39;</code></pre>
       &#39;&#39;,
       &#39;And a [dangerous link](javascript:alert(3)) is neutralized to `#`.&#39;,
     ].join(&#39;\n&#39;)} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Search Highlight</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithSearchHighlight = () =&gt; &lt;Markdown
+    source={[
+      &#39;QA **needs** a number before we ship. The edge-**cache** rollout is next.&#39;,
+      &#39;&#39;,
+      &#39;Staged behind `edge_cache_v1`, see [the needs doc](https://example.com).&#39;,
+      &#39;&#39;,
+      &#39;```ts&#39;,
+      &#39;const retries = 3;&#39;,
+      &#39;```&#39;,
+    ].join(&#39;\n&#39;)}
+    query=&quot;needs edge-cache retri&quot; /&gt;;</code></pre>
             </div>
         </div>
     
