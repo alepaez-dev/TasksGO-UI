@@ -11,7 +11,7 @@ export const JORDAN: ActivityActor = {
   name: 'Jordan D.',
   initial: 'JD',
   kind: 'human',
-  tint: '#4F6F8F',
+  tint: 'var(--ds-color-avatar-tone-profile-steel)',
 };
 
 export const ALEX: ActivityActor = {
@@ -19,7 +19,7 @@ export const ALEX: ActivityActor = {
   name: 'Alex M.',
   initial: 'AM',
   kind: 'human',
-  tint: '#856D4A',
+  tint: 'var(--ds-color-avatar-tone-profile-tan)',
 };
 
 export const MIKE: ActivityActor = {
@@ -27,7 +27,7 @@ export const MIKE: ActivityActor = {
   name: 'Mike R.',
   initial: 'MR',
   kind: 'human',
-  tint: '#7560C2',
+  tint: 'var(--ds-color-avatar-tone-profile-plum)',
 };
 
 export const CI: ActivityActor = {

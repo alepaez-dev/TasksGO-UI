@@ -30,7 +30,7 @@
 
 .time {
   font-size: var(--ds-text-comment-card-meta-font-size);
-  color: var(--ds-color-text-disabled);
+  color: var(--ds-color-text-secondary);
 }
 
 .chip {
@@ -53,13 +53,13 @@
 }
 
 .chipAsk {
-  background: var(--ds-color-comment-card-ask-chip-background);
-  color: var(--ds-color-status-high);
+  background: var(--ds-color-badge-high-background);
+  color: var(--ds-color-badge-high-text);
 }
 
 .chipAnswered {
-  background: var(--ds-color-comment-card-answered-chip-background);
-  color: var(--ds-color-status-active);
+  background: var(--ds-color-badge-success-background);
+  color: var(--ds-color-badge-success-text);
 }
 
 .actions {
@@ -165,7 +165,7 @@ button.footBtn:focus-visible {
 }
 
 .solved {
-  color: var(--ds-color-status-active);
+  color: var(--ds-color-status-success);
   cursor: default;
 }
 
