@@ -158,9 +158,14 @@
   cursor: pointer;
 }
 
-button.footBtn:hover {
+button.footBtn:hover:not(:disabled) {
   background: var(--ds-color-surface-hover);
   color: var(--ds-color-text-primary);
+}
+
+button.footBtn:disabled {
+  opacity: var(--ds-effect-disabled-opacity);
+  cursor: not-allowed;
 }
 
 button.footBtn:focus-visible {

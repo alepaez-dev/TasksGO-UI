@@ -59,6 +59,22 @@ describe('CommentCard', () => {
     expect(onMarkAnswered).toHaveBeenCalledOnce();
   });
 
+  it('keeps the resolve button visible but inert when disabled', async () => {
+    const onMarkAnswered = vi.fn();
+    render(
+      <CommentCard
+        kind="ask"
+        {...base}
+        onMarkAnswered={onMarkAnswered}
+        markAnsweredDisabled
+      />,
+    );
+    const resolve = screen.getByRole('button', { name: 'Mark as answered' });
+    expect(resolve).toBeDisabled();
+    await userEvent.click(resolve);
+    expect(onMarkAnswered).not.toHaveBeenCalled();
+  });
+
   it('does not offer to resolve an ask that is already answered', () => {
     render(
       <CommentCard
@@ -78,6 +94,13 @@ describe('CommentCard', () => {
     render(<CommentCard kind="comment" {...base} onReply={onReply} />);
     await userEvent.click(screen.getByRole('button', { name: /reply/i }));
     expect(onReply).toHaveBeenCalledOnce();
+  });
+
+  it('announces each author once, by name, not again through the avatar', () => {
+    render(<CommentCard kind="comment" {...base} replies={replies} />);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('Jordan D.')).toBeInTheDocument();
+    expect(screen.getByText('Alex M.')).toBeInTheDocument();
   });
 
   it('renders the reply thread', () => {
@@ -114,6 +137,35 @@ describe('CommentCard', () => {
     render(<CommentCard kind="comment" {...base} onPin={onPin} />);
     await userEvent.click(screen.getByRole('button', { name: /pin/i }));
     expect(onPin).toHaveBeenCalledOnce();
+  });
+
+  it('names the more-actions and reply buttons by their comment', () => {
+    const { rerender } = render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        onMore={vi.fn()}
+        onReply={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'More actions for comment by Jordan D.',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Reply to comment by Jordan D.' }),
+    ).toHaveTextContent('Reply');
+
+    rerender(
+      <CommentCard kind="ask" {...base} onMore={vi.fn()} onReply={vi.fn()} />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'More actions for ask by Jordan D.' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Reply to ask by Jordan D.' }),
+    ).toHaveTextContent('Reply to Ask');
   });
 
   it('names the pin button by its author, not by the whole comment', () => {

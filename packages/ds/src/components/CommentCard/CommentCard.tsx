@@ -18,11 +18,17 @@ const bubbleClass = {
 } as const;
 
 type CommentCardKindState =
-  | { kind: 'comment'; answeredBy?: never; onMarkAnswered?: never }
+  | {
+      kind: 'comment';
+      answeredBy?: never;
+      onMarkAnswered?: never;
+      markAnsweredDisabled?: never;
+    }
   | {
       kind: 'ask';
       answeredBy?: ActivityActor;
       onMarkAnswered?: () => void;
+      markAnsweredDisabled?: boolean;
     };
 
 type CommentCardPinState =
@@ -67,6 +73,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
       pinned = false,
       onReply,
       onMarkAnswered,
+      markAnsweredDisabled = false,
       onToggleReaction,
       onAddReaction,
       onMore,
@@ -77,6 +84,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
     ref,
   ) => {
     const answered = kind === 'ask' && answeredBy !== undefined;
+    const subject = `${kind === 'ask' ? 'ask' : 'comment'} by ${actor.name}`;
 
     return (
       <li
@@ -91,7 +99,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
           variant="profile"
           initial={actor.initial}
           tint={actor.tint}
-          aria-label={actor.name}
+          decorative
           className={styles.avatar}
         />
         <div className={styles.main}>
@@ -117,7 +125,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                   type="button"
                   className={styles.action}
                   onClick={onPin}
-                  aria-label={`Pin ${kind === 'ask' ? 'ask' : 'comment'} by ${actor.name}`}
+                  aria-label={`Pin ${subject}`}
                 >
                   <Icon name="push_pin_filled" size="xs" />
                 </button>
@@ -126,7 +134,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                 <button
                   type="button"
                   className={styles.action}
-                  aria-label="More actions"
+                  aria-label={`More actions for ${subject}`}
                   onClick={onMore}
                 >
                   <Icon name="more_horiz" size="xs" />
@@ -152,6 +160,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                 type="button"
                 className={styles.footBtn}
                 onClick={onReply}
+                aria-label={`Reply to ${subject}`}
               >
                 <Icon name="reply" size="xs" />
                 {kind === 'ask' ? 'Reply to Ask' : 'Reply'}
@@ -167,6 +176,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
               <button
                 type="button"
                 className={styles.footBtn}
+                disabled={markAnsweredDisabled}
                 onClick={onMarkAnswered}
               >
                 <Icon name="check" size="xs" />
@@ -188,7 +198,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                     variant="profile"
                     initial={reply.actor.initial}
                     tint={reply.actor.tint}
-                    aria-label={reply.actor.name}
+                    decorative
                   />
                   <div>
                     <div className={styles.replyHead}>

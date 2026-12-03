@@ -15,6 +15,12 @@ describe('Avatar', () => {
     expect(el).toBeInTheDocument();
   });
 
+  it('hides a decorative avatar from assistive tech', () => {
+    const { container } = render(<Avatar initial="P" decorative />);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('forwards ref to the span element', () => {
     const ref = createRef<HTMLSpanElement>();
     render(<Avatar ref={ref} initial="P" aria-label="Project P" />);

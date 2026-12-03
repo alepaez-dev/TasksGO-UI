@@ -92,7 +92,7 @@ export const ProjectPicker = forwardRef<HTMLDivElement, ProjectPickerProps>(
                 <Avatar
                   initial={project.initial}
                   variant="project"
-                  aria-label={project.label}
+                  decorative
                   tint={project.avatarColor}
                 />
                 <span className={styles.label}>{project.label}</span>

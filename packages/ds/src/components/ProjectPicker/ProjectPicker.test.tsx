@@ -152,7 +152,7 @@ describe('ProjectPicker', () => {
         onQueryChange={vi.fn()}
       />,
     );
-    const avatar = screen.getByRole('img', { name: 'Alpha' });
+    const avatar = screen.getByText('A');
     expect(avatar.style.getPropertyValue('--ds-color-avatar-tint')).toBe(
       '#ff0000',
     );

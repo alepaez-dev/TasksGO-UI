@@ -30,6 +30,7 @@ interface CommentCardStoryArgs {
   pinned?: boolean;
   onReply?: () => void;
   onMarkAnswered?: () => void;
+  markAnsweredDisabled?: boolean;
   onToggleReaction?: (emoji: string) => void;
   onAddReaction?: () => void;
   onMore?: () => void;
@@ -44,7 +45,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A comment or ask in the activity feed. Renders an `<li>` — wrap cards in a `<ul>`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind="ask"` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.',
+          'A comment or ask in the activity feed. Renders an `<li>` — wrap cards in a `<ul>`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind="ask"` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button, and `markAnsweredDisabled` disables the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.',
       },
     },
   },
@@ -53,6 +54,7 @@ const meta = {
     mentions: { control: 'object' },
     query: { control: 'text' },
     pinned: { control: 'boolean' },
+    markAnsweredDisabled: { control: 'boolean' },
   },
   args: {
     kind: 'comment',
