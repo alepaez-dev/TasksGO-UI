@@ -1135,7 +1135,7 @@ value: NewScenarioDraft</code></pre>
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> Avatar</h2>
       <div class="badges">
-        <label for="c-2-components-avatar-props" class="badge ok as-toggle">5 prop types</label>
+        <label for="c-2-components-avatar-props" class="badge ok as-toggle">4 prop types</label>
         <label for="c-2-components-avatar-info" class="badge info as-toggle">1 info</label>
         <label for="c-2-components-avatar-stories" class="badge ok as-toggle">4 stories</label>
         
@@ -1169,13 +1169,11 @@ value: NewScenarioDraft</code></pre>
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">5 prop types</span>
+              <span class="badge ok">4 prop types</span>
             </div>
             <pre><code>Component: src/components/Avatar/Avatar.tsx::Avatar</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>aria-label: string
-
-initial: string
+            <pre><code>initial: string
 
 size?: &#39;sm&#39; | &#39;md&#39; | &#39;lg&#39; = &#39;md&#39;
 
@@ -3126,13 +3124,13 @@ variant?: &#39;default&#39; | &#39;subtle&#39; = &#39;default&#39;</code></pre>
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>No component file found for the &quot;CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode&quot; component.
-  37 | }
-  38 |
-&gt; 39 | const meta = {
+  38 | }
+  39 |
+&gt; 40 | const meta = {
      | ^
-  40 |   title: &#39;Components/CommentCard&#39;,
-  41 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
-  42 |   tags: [&#39;autodocs&#39;],
+  41 |   title: &#39;Components/CommentCard&#39;,
+  42 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
+  43 |   tags: [&#39;autodocs&#39;],
 
 ./src/components/CommentCard/CommentCard.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react&#39;;
@@ -3167,6 +3165,7 @@ interface CommentCardStoryArgs {
   pinned?: boolean;
   onReply?: () =&gt; void;
   onMarkAnswered?: () =&gt; void;
+  markAnsweredDisabled?: boolean;
   onToggleReaction?: (emoji: string) =&gt; void;
   onAddReaction?: () =&gt; void;
   onMore?: () =&gt; void;
@@ -3181,7 +3180,7 @@ const meta = {
     docs: {
       description: {
         component:
-          &#39;A comment or ask in the activity feed. Renders an `&lt;li&gt;` — wrap cards in a `&lt;ul&gt;`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind=&quot;ask&quot;` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.&#39;,
+          &#39;A comment or ask in the activity feed. Renders an `&lt;li&gt;` — wrap cards in a `&lt;ul&gt;`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind=&quot;ask&quot;` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button, and `markAnsweredDisabled` disables the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.&#39;,
       },
     },
   },
@@ -3190,6 +3189,7 @@ const meta = {
     mentions: { control: &#39;object&#39; },
     query: { control: &#39;text&#39; },
     pinned: { control: &#39;boolean&#39; },
+    markAnsweredDisabled: { control: &#39;boolean&#39; },
   },
   args: {
     kind: &#39;comment&#39;,
@@ -13820,13 +13820,13 @@ export const CustomLeading: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>No component file found for the &quot;CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode&quot; component.
-  37 | }
-  38 |
-&gt; 39 | const meta = {
+  38 | }
+  39 |
+&gt; 40 | const meta = {
      | ^
-  40 |   title: &#39;Components/CommentCard&#39;,
-  41 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
-  42 |   tags: [&#39;autodocs&#39;],
+  41 |   title: &#39;Components/CommentCard&#39;,
+  42 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
+  43 |   tags: [&#39;autodocs&#39;],
 
 ./src/components/CommentCard/CommentCard.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react&#39;;
@@ -13861,6 +13861,7 @@ interface CommentCardStoryArgs {
   pinned?: boolean;
   onReply?: () =&gt; void;
   onMarkAnswered?: () =&gt; void;
+  markAnsweredDisabled?: boolean;
   onToggleReaction?: (emoji: string) =&gt; void;
   onAddReaction?: () =&gt; void;
   onMore?: () =&gt; void;
@@ -13875,7 +13876,7 @@ const meta = {
     docs: {
       description: {
         component:
-          &#39;A comment or ask in the activity feed. Renders an `&lt;li&gt;` — wrap cards in a `&lt;ul&gt;`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind=&quot;ask&quot;` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.&#39;,
+          &#39;A comment or ask in the activity feed. Renders an `&lt;li&gt;` — wrap cards in a `&lt;ul&gt;`, which owns the spacing between them. The body is markdown, so `query` marks matching terms and handles listed in `mentions` render as mentions. `kind=&quot;ask&quot;` tints the bubble and switches the labels; passing `answeredBy` marks it answered and replaces the resolve button, and `markAnsweredDisabled` disables the resolve button. Pass `onPin` to offer the pin button; `pinned` draws the ring instead and is mutually exclusive with it.&#39;,
       },
     },
   },
@@ -13884,6 +13885,7 @@ const meta = {
     mentions: { control: &#39;object&#39; },
     query: { control: &#39;text&#39; },
     pinned: { control: &#39;boolean&#39; },
+    markAnsweredDisabled: { control: &#39;boolean&#39; },
   },
   args: {
     kind: &#39;comment&#39;,
