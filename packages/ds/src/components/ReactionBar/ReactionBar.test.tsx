@@ -59,6 +59,21 @@ describe('ReactionBar add affordance', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('names the add button with a caller-supplied label', () => {
+    render(
+      <ReactionBar
+        reactions={reactions}
+        onAddReaction={vi.fn()}
+        addReactionLabel="Add reaction to comment by Jordan D."
+      />,
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Add reaction to comment by Jordan D.',
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('renders nothing when there is neither a reaction nor a way to add one', () => {
     const { container } = render(<ReactionBar reactions={[]} />);
     expect(container).toBeEmptyDOMElement();

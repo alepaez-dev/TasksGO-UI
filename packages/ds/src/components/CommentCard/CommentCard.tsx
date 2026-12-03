@@ -178,6 +178,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                 className={styles.footBtn}
                 disabled={markAnsweredDisabled}
                 onClick={onMarkAnswered}
+                aria-label={`Mark as answered for ${subject}`}
               >
                 <Icon name="check" size="xs" />
                 Mark as answered
@@ -187,6 +188,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
               reactions={reactions}
               onToggleReaction={onToggleReaction}
               onAddReaction={onAddReaction}
+              addReactionLabel={`Add reaction to ${subject}`}
             />
           </div>
 

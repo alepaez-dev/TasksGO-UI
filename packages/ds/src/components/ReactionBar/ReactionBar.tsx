@@ -11,10 +11,21 @@ export interface ReactionBarProps extends Omit<
   reactions: readonly ActivityReaction[];
   onToggleReaction?: (emoji: string) => void;
   onAddReaction?: () => void;
+  addReactionLabel?: string;
 }
 
 export const ReactionBar = forwardRef<HTMLDivElement, ReactionBarProps>(
-  ({ reactions, onToggleReaction, onAddReaction, className, ...rest }, ref) => {
+  (
+    {
+      reactions,
+      onToggleReaction,
+      onAddReaction,
+      addReactionLabel = 'Add reaction',
+      className,
+      ...rest
+    },
+    ref,
+  ) => {
     if (reactions.length === 0 && onAddReaction === undefined) return null;
 
     return (
@@ -49,7 +60,7 @@ export const ReactionBar = forwardRef<HTMLDivElement, ReactionBarProps>(
         {onAddReaction !== undefined && (
           <button
             type="button"
-            aria-label="Add reaction"
+            aria-label={addReactionLabel}
             className={cn(styles.chip, styles.add)}
             onClick={onAddReaction}
           >

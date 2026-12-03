@@ -54,7 +54,7 @@ describe('CommentCard', () => {
       <CommentCard kind="ask" {...base} onMarkAnswered={onMarkAnswered} />,
     );
     await userEvent.click(
-      screen.getByRole('button', { name: 'Mark as answered' }),
+      screen.getByRole('button', { name: /^Mark as answered/ }),
     );
     expect(onMarkAnswered).toHaveBeenCalledOnce();
   });
@@ -69,7 +69,7 @@ describe('CommentCard', () => {
         markAnsweredDisabled
       />,
     );
-    const resolve = screen.getByRole('button', { name: 'Mark as answered' });
+    const resolve = screen.getByRole('button', { name: /^Mark as answered/ });
     expect(resolve).toBeDisabled();
     await userEvent.click(resolve);
     expect(onMarkAnswered).not.toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe('CommentCard', () => {
       />,
     );
     expect(
-      screen.queryByRole('button', { name: 'Mark as answered' }),
+      screen.queryByRole('button', { name: /^Mark as answered/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -166,6 +166,25 @@ describe('CommentCard', () => {
     expect(
       screen.getByRole('button', { name: 'Reply to ask by Jordan D.' }),
     ).toHaveTextContent('Reply to Ask');
+  });
+
+  it('names the resolve and add-reaction buttons by their ask', () => {
+    render(
+      <CommentCard
+        kind="ask"
+        {...base}
+        onMarkAnswered={vi.fn()}
+        onAddReaction={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Mark as answered for ask by Jordan D.',
+      }),
+    ).toHaveTextContent('Mark as answered');
+    expect(
+      screen.getByRole('button', { name: 'Add reaction to ask by Jordan D.' }),
+    ).toBeInTheDocument();
   });
 
   it('names the pin button by its author, not by the whole comment', () => {

@@ -54,6 +54,10 @@ describe('mentionRanges', () => {
     expect(found('thanks @jordan_')).toEqual(['@jordan']);
   });
 
+  it('stays linear on a long run of separators', () => {
+    expect(found(`@${'-'.repeat(200_000)}a`)).toEqual([]);
+  });
+
   it('does not mark a known handle inside a longer one', () => {
     expect(found('@jordan-approved this')).toEqual([]);
   });
