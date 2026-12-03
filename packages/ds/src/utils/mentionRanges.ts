@@ -10,10 +10,13 @@ export function mentionRanges(
   const known = new Set(handles.map((handle) => handle.toLowerCase()));
   const ranges: MatchRange[] = [];
   for (const match of text.matchAll(MENTION)) {
-    const [, lead, mention, handle] = match;
-    if (!known.has(handle.toLowerCase())) continue;
+    const [, lead, , handle] = match;
+    const name = known.has(handle.toLowerCase())
+      ? handle
+      : handle.replace(/[-_]+$/, '');
+    if (!known.has(name.toLowerCase())) continue;
     const start = match.index + lead.length;
-    ranges.push({ start, end: start + mention.length });
+    ranges.push({ start, end: start + 1 + name.length });
   }
   return ranges;
 }

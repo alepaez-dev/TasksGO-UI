@@ -48,4 +48,19 @@ describe('mentionRanges', () => {
   it('stops the handle at punctuation', () => {
     expect(found('thanks @jordan!')).toEqual(['@jordan']);
   });
+
+  it('drops a trailing hyphen or underscore after a known handle', () => {
+    expect(found('ask @jordan- quickly')).toEqual(['@jordan']);
+    expect(found('thanks @jordan_')).toEqual(['@jordan']);
+  });
+
+  it('does not mark a known handle inside a longer one', () => {
+    expect(found('@jordan-approved this')).toEqual([]);
+  });
+
+  it('keeps a known handle that ends in an underscore', () => {
+    expect(found('ping @jordan_ now', ['jordan', 'jordan_'])).toEqual([
+      '@jordan_',
+    ]);
+  });
 });

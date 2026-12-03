@@ -67,4 +67,22 @@ describe('Markdown mentions', () => {
   it('still marks a known handle after a formatting boundary', () => {
     expect(mentions(renderWith('*hi*@jordan'))).toEqual(['@jordan']);
   });
+
+  it('marks a handle containing an underscore or hyphen whole', () => {
+    const c = renderWith('ping @jordan_smith and @alex-m', {
+      mentions: ['jordan_smith', 'alex-m'],
+    });
+    expect(mentions(c)).toEqual(['@jordan_smith', '@alex-m']);
+  });
+
+  it('does not mark a shorter handle inside an underscored one', () => {
+    expect(mentions(renderWith('ping @jordan_smith now'))).toEqual([]);
+  });
+
+  it('marks underscored and hyphenated handles inside emphasis', () => {
+    const c = renderWith('see **@jordan_smith** and *@alex-m*', {
+      mentions: ['jordan_smith', 'alex-m'],
+    });
+    expect(mentions(c)).toEqual(['@jordan_smith', '@alex-m']);
+  });
 });

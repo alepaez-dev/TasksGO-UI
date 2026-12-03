@@ -95,6 +95,9 @@ export const spacing = {
   highlight: {
     paddingX: '2px',
   },
+  pinned: {
+    ringWidth: '2px',
+  },
   commentCard: {
     gutterGap: '14px',
     headGap: '8px',
