@@ -3126,34 +3126,32 @@ variant?: &#39;default&#39; | &#39;subtle&#39; = &#39;default&#39;</code></pre>
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>No component file found for the &quot;CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode&quot; component.
-  39 | }
-  40 |
-&gt; 41 | const meta = {
+  37 | }
+  38 |
+&gt; 39 | const meta = {
      | ^
-  42 |   title: &#39;Components/CommentCard&#39;,
-  43 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
-  44 |   tags: [&#39;autodocs&#39;],
+  40 |   title: &#39;Components/CommentCard&#39;,
+  41 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
+  42 |   tags: [&#39;autodocs&#39;],
 
 ./src/components/CommentCard/CommentCard.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react&#39;;
 import type { ReactNode } from &#39;react&#39;;
-import { CommentCard } from &#39;./CommentCard&#39;;
-import type {
-  ActivityActor,
-  ActivityReaction,
-  ActivityReply,
-} from &#39;../../utils/activity&#39;;
+import { CommentCard, type CommentCardReply } from &#39;./CommentCard&#39;;
+import type { ActivityActor, ActivityReaction } from &#39;../../utils/activity&#39;;
 import { ALEX, JORDAN, MIKE, reply } from &#39;../../utils/activity/testFixtures&#39;;
 
 const reactions: readonly ActivityReaction[] = [
   { emoji: &#39;👍&#39;, count: 2, reactedByViewer: true },
 ];
 
-const replies: readonly ActivityReply[] = [
-  reply(JORDAN, 60, {
-    at: &#39;1h ago&#39;,
-    body: &quot;Good point — let&#39;s go with fan-out. I&#39;ll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.&quot;,
-  }),
+const replies: readonly CommentCardReply[] = [
+  {
+    ...reply(JORDAN, 60, {
+      body: &quot;Good point — let&#39;s go with fan-out. I&#39;ll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.&quot;,
+    }),
+    timestamp: &#39;1h ago&#39;,
+  },
 ];
 
 interface CommentCardStoryArgs {
@@ -3163,7 +3161,7 @@ interface CommentCardStoryArgs {
   timestamp: ReactNode;
   query?: string;
   mentions?: readonly string[];
-  replies?: readonly ActivityReply[];
+  replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
   pinned?: boolean;
@@ -13822,34 +13820,32 @@ export const CustomLeading: Story = {
     <div class="note err">
       <div class="note-title">Prop type error</div>
       <div class="note-body"><pre><code>No component file found for the &quot;CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode&quot; component.
-  39 | }
-  40 |
-&gt; 41 | const meta = {
+  37 | }
+  38 |
+&gt; 39 | const meta = {
      | ^
-  42 |   title: &#39;Components/CommentCard&#39;,
-  43 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
-  44 |   tags: [&#39;autodocs&#39;],
+  40 |   title: &#39;Components/CommentCard&#39;,
+  41 |   component: CommentCard as (props: CommentCardStoryArgs) =&gt; ReactNode,
+  42 |   tags: [&#39;autodocs&#39;],
 
 ./src/components/CommentCard/CommentCard.stories.tsx:
 import type { Meta, StoryObj } from &#39;@storybook/react&#39;;
 import type { ReactNode } from &#39;react&#39;;
-import { CommentCard } from &#39;./CommentCard&#39;;
-import type {
-  ActivityActor,
-  ActivityReaction,
-  ActivityReply,
-} from &#39;../../utils/activity&#39;;
+import { CommentCard, type CommentCardReply } from &#39;./CommentCard&#39;;
+import type { ActivityActor, ActivityReaction } from &#39;../../utils/activity&#39;;
 import { ALEX, JORDAN, MIKE, reply } from &#39;../../utils/activity/testFixtures&#39;;
 
 const reactions: readonly ActivityReaction[] = [
   { emoji: &#39;👍&#39;, count: 2, reactedByViewer: true },
 ];
 
-const replies: readonly ActivityReply[] = [
-  reply(JORDAN, 60, {
-    at: &#39;1h ago&#39;,
-    body: &quot;Good point — let&#39;s go with fan-out. I&#39;ll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.&quot;,
-  }),
+const replies: readonly CommentCardReply[] = [
+  {
+    ...reply(JORDAN, 60, {
+      body: &quot;Good point — let&#39;s go with fan-out. I&#39;ll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.&quot;,
+    }),
+    timestamp: &#39;1h ago&#39;,
+  },
 ];
 
 interface CommentCardStoryArgs {
@@ -13859,7 +13855,7 @@ interface CommentCardStoryArgs {
   timestamp: ReactNode;
   query?: string;
   mentions?: readonly string[];
-  replies?: readonly ActivityReply[];
+  replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
   pinned?: boolean;
