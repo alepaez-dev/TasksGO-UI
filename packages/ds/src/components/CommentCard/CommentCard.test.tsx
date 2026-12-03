@@ -4,7 +4,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { CommentCard } from './CommentCard';
 import { ALEX, JORDAN, reply } from '../../utils/activity/testFixtures';
 
-const replies = [reply(ALEX, 30, { body: 'Go with fan-out.' })];
+const replies = [
+  { ...reply(ALEX, 30, { body: 'Go with fan-out.' }), timestamp: '30m ago' },
+];
 
 const base = {
   actor: JORDAN,
@@ -83,6 +85,7 @@ describe('CommentCard', () => {
     const thread = screen.getByRole('list', { name: 'Replies' });
     expect(within(thread).getByText('Alex M.')).toBeInTheDocument();
     expect(within(thread).getByText('Go with fan-out.')).toBeInTheDocument();
+    expect(within(thread).getByText('30m ago')).toBeInTheDocument();
   });
 
   it('renders no thread when there are no replies', () => {

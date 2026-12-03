@@ -11,13 +11,13 @@ const reactions: readonly ActivityReaction[] = [
 
 describe('ReactionBar', () => {
   it('renders a button per reaction with its count', () => {
-    render(<ReactionBar reactions={reactions} />);
+    render(<ReactionBar reactions={reactions} onToggleReaction={vi.fn()} />);
     expect(screen.getByRole('button', { name: /👍/ })).toHaveTextContent('2');
     expect(screen.getByRole('button', { name: /🎉/ })).toHaveTextContent('1');
   });
 
   it('marks the viewer’s own reaction as pressed', () => {
-    render(<ReactionBar reactions={reactions} />);
+    render(<ReactionBar reactions={reactions} onToggleReaction={vi.fn()} />);
     expect(screen.getByRole('button', { name: /👍/ })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -35,6 +35,12 @@ describe('ReactionBar', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: /🎉/ }));
     expect(onToggleReaction).toHaveBeenCalledExactlyOnceWith('🎉');
+  });
+
+  it('shows reactions as plain text when they cannot be toggled', () => {
+    render(<ReactionBar reactions={reactions} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('👍')).toHaveTextContent('👍2');
   });
 });
 

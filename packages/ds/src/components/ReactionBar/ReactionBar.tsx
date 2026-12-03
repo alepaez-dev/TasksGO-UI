@@ -19,18 +19,33 @@ export const ReactionBar = forwardRef<HTMLDivElement, ReactionBarProps>(
 
     return (
       <div ref={ref} className={cn(styles.bar, className)} {...rest}>
-        {reactions.map((reaction) => (
-          <button
-            key={reaction.emoji}
-            type="button"
-            aria-pressed={reaction.reactedByViewer}
-            className={cn(styles.chip, reaction.reactedByViewer && styles.on)}
-            onClick={() => onToggleReaction?.(reaction.emoji)}
-          >
-            {reaction.emoji}
-            <span className={styles.count}>{reaction.count}</span>
-          </button>
-        ))}
+        {reactions.map((reaction) => {
+          const chipClassName = cn(
+            styles.chip,
+            reaction.reactedByViewer && styles.on,
+          );
+          const content = (
+            <>
+              {reaction.emoji}
+              <span className={styles.count}>{reaction.count}</span>
+            </>
+          );
+          return onToggleReaction ? (
+            <button
+              key={reaction.emoji}
+              type="button"
+              aria-pressed={reaction.reactedByViewer}
+              className={chipClassName}
+              onClick={() => onToggleReaction(reaction.emoji)}
+            >
+              {content}
+            </button>
+          ) : (
+            <span key={reaction.emoji} className={chipClassName}>
+              {content}
+            </span>
+          );
+        })}
         {onAddReaction !== undefined && (
           <button
             type="button"

@@ -4,11 +4,7 @@ import { Icon } from '../Icon';
 import { Markdown } from '../Markdown';
 import { ReactionBar } from '../ReactionBar';
 import { cn } from '../../utils/cn';
-import type {
-  ActivityActor,
-  ActivityReaction,
-  ActivityReply,
-} from '../../utils/activity';
+import type { ActivityActor, ActivityReaction } from '../../utils/activity';
 import styles from './CommentCard.module.css';
 
 const chipClass = {
@@ -41,13 +37,20 @@ export type CommentCardProps = CommentCardKindState &
     timestamp: ReactNode;
     query?: string;
     mentions?: readonly string[];
-    replies?: readonly ActivityReply[];
+    replies?: readonly CommentCardReply[];
     reactions?: readonly ActivityReaction[];
     onReply?: () => void;
     onToggleReaction?: (emoji: string) => void;
     onAddReaction?: () => void;
     onMore?: () => void;
   };
+
+export interface CommentCardReply {
+  readonly id: string;
+  readonly actor: ActivityActor;
+  readonly body: string;
+  readonly timestamp: ReactNode;
+}
 
 export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
   (
@@ -192,7 +195,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                       <span className={styles.replyAuthor}>
                         {reply.actor.name}
                       </span>
-                      <span className={styles.time}>{reply.at}</span>
+                      <span className={styles.time}>{reply.timestamp}</span>
                     </div>
                     <Markdown
                       source={reply.body}

@@ -17,10 +17,13 @@
   font-size: var(--ds-text-reaction-chip-font-size);
   line-height: var(--ds-text-reaction-chip-line-height);
   color: var(--ds-color-text-secondary);
+}
+
+button.chip {
   cursor: pointer;
 }
 
-.chip:hover {
+button.chip:hover {
   border-color: var(--ds-color-text-disabled);
 }
 

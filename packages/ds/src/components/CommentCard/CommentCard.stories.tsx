@@ -1,22 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
-import { CommentCard } from './CommentCard';
-import type {
-  ActivityActor,
-  ActivityReaction,
-  ActivityReply,
-} from '../../utils/activity';
+import { CommentCard, type CommentCardReply } from './CommentCard';
+import type { ActivityActor, ActivityReaction } from '../../utils/activity';
 import { ALEX, JORDAN, MIKE, reply } from '../../utils/activity/testFixtures';
 
 const reactions: readonly ActivityReaction[] = [
   { emoji: '👍', count: 2, reactedByViewer: true },
 ];
 
-const replies: readonly ActivityReply[] = [
-  reply(JORDAN, 60, {
-    at: '1h ago',
-    body: "Good point — let's go with fan-out. I'll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.",
-  }),
+const replies: readonly CommentCardReply[] = [
+  {
+    ...reply(JORDAN, 60, {
+      body: "Good point — let's go with fan-out. I'll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.",
+    }),
+    timestamp: '1h ago',
+  },
 ];
 
 interface CommentCardStoryArgs {
@@ -26,7 +24,7 @@ interface CommentCardStoryArgs {
   timestamp: ReactNode;
   query?: string;
   mentions?: readonly string[];
-  replies?: readonly ActivityReply[];
+  replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
   pinned?: boolean;
