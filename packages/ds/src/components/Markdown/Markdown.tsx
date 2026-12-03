@@ -3,7 +3,7 @@ import { astToJSX, RuleType, type MarkdownToJSX } from 'markdown-to-jsx/react';
 import { cn } from '../../utils/cn';
 import { sanitizeHref } from '../../utils/sanitizeHref';
 import { linkRenderRule } from '../../utils/markdown/linkRenderRule';
-import { highlightRenderRule } from '../../utils/markdown/highlightRenderRule';
+import { textRenderRule } from '../../utils/markdown/textRenderRule';
 import {
   buildHighlightPlan,
   type HighlightPlan,
@@ -19,9 +19,13 @@ export interface MarkdownProps extends Omit<
 > {
   source: string;
   query?: string;
+  mentions?: readonly string[];
 }
 
-function buildOptions(plan: HighlightPlan): MarkdownToJSX.Options {
+function buildOptions(
+  plan: HighlightPlan,
+  mentions: readonly string[],
+): MarkdownToJSX.Options {
   const seen = new Map<string, number>();
   return {
     forceBlock: true,
@@ -39,8 +43,8 @@ function buildOptions(plan: HighlightPlan): MarkdownToJSX.Options {
         const scope = parseScopeFence(node.lang, node.text);
         if (scope) return <ScopeBlock key={state.key} {...scope} />;
       }
-      const highlighted = highlightRenderRule(next, node, state, plan, seen);
-      if (highlighted) return highlighted;
+      const text = textRenderRule(next, node, state, { plan, mentions, seen });
+      if (text) return text;
       const link = linkRenderRule(node, renderChildren, state);
       if (link) return link;
       if (node.type === RuleType.gfmTask) {
@@ -59,15 +63,18 @@ function buildOptions(plan: HighlightPlan): MarkdownToJSX.Options {
   };
 }
 
+const NO_MENTIONS: readonly string[] = [];
+
 export const Markdown = forwardRef<HTMLDivElement, MarkdownProps>(
-  ({ source, query = '', className, ...rest }, ref) => {
+  ({ source, query = '', mentions = NO_MENTIONS, className, ...rest }, ref) => {
     const { ast, plan } = useMemo(
       () => buildHighlightPlan(source, query),
       [source, query],
     );
     const rendered = useMemo(
-      () => astToJSX(ast as MarkdownToJSX.ASTNode[], buildOptions(plan)),
-      [ast, plan],
+      () =>
+        astToJSX(ast as MarkdownToJSX.ASTNode[], buildOptions(plan, mentions)),
+      [ast, plan, mentions],
     );
     return (
       <div ref={ref} className={cn(styles.prose, className)} {...rest}>

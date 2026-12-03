@@ -3,16 +3,20 @@ import { cn } from '../../utils/cn';
 import styles from './Avatar.module.css';
 
 type AvatarVariant = 'project' | 'profile';
-type AvatarSize = 'sm' | 'md';
+type AvatarSize = 'sm' | 'md' | 'lg';
 
-export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
-  initial: string;
-  variant?: AvatarVariant;
-  size?: AvatarSize;
-  /** Any CSS color string (hex, rgb, hsl, named). Overrides the variant's default background. */
-  tint?: string;
-  'aria-label': string;
-}
+type AvatarLabel =
+  | { 'aria-label': string; decorative?: never }
+  | { decorative: true; 'aria-label'?: never };
+
+export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, 'aria-label'> &
+  AvatarLabel & {
+    initial: string;
+    variant?: AvatarVariant;
+    size?: AvatarSize;
+    /** Any CSS color string (hex, rgb, hsl, named). Overrides the variant's default background. */
+    tint?: string;
+  };
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
   (
@@ -21,6 +25,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
       variant = 'project',
       size = 'md',
       tint,
+      decorative,
       className,
       style,
       ...rest
@@ -35,7 +40,8 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
     return (
       <span
         ref={ref}
-        role="img"
+        role={decorative ? undefined : 'img'}
+        aria-hidden={decorative || undefined}
         className={classes}
         style={mergedStyle}
         {...rest}

@@ -87,6 +87,12 @@ export {
 } from './components/HighlightedText';
 export type { MatchRange } from './utils/matchRanges';
 export {
+  CommentCard,
+  type CommentCardProps,
+  type CommentCardReply,
+} from './components/CommentCard';
+export { ReactionBar, type ReactionBarProps } from './components/ReactionBar';
+export {
   TimelineEvent,
   type TimelineEventProps,
 } from './components/TimelineEvent';
