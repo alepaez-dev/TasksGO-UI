@@ -74,7 +74,7 @@ export function trustedCheckRuns(checkRuns, workflowRuns, { changedFiles, workfl
   return { trusted, hidden, excluded };
 }
 
-export function renderCiChecksBlock(checkRuns, hidden = 0) {
+export function renderCiChecksBlock(checkRuns, hidden = 0, rule = CI_ORACLE_RULE) {
   const runs = (checkRuns ?? []).filter((r) => r && typeof r.name === 'string');
   if (!runs.length && !hidden) return '';
   const lines = runs.slice(0, MAX_CI_CHECKS).map((r) => {
@@ -87,8 +87,25 @@ export function renderCiChecksBlock(checkRuns, hidden = 0) {
     (lines.length ? lines.join('\n') : '(none)') +
     (more > 0 ? `\n(+${more} more)` : '') +
     (hidden > 0 ? `\n(${hidden} check(s) hidden — their workflow is added or modified by this PR, so their results cannot be trusted)` : '') +
-    `\n${CI_ORACLE_RULE}`
+    (rule ? `\n${rule}` : '')
   );
+}
+
+export async function fetchTrustedCiRuns(octokit, { owner, repo, headSha, files }) {
+  const [checkRuns, workflowRuns] = await Promise.all([
+    octokit.paginate(octokit.rest.checks.listForRef, { owner, repo, ref: headSha, per_page: 100 }),
+    octokit.paginate(octokit.rest.actions.listWorkflowRunsForRepo, { owner, repo, head_sha: headSha, per_page: 100 }),
+  ]);
+  const changedFiles = new Set((files ?? []).flatMap((f) => [f.filename, f.previous_filename].filter(Boolean)));
+  const workflowExistsOnBase = (p) => {
+    const abs = confineToRepo(REPO_ROOT, p);
+    return abs != null && existsSync(abs);
+  };
+  return trustedCheckRuns(checkRuns, workflowRuns, {
+    changedFiles,
+    workflowExistsOnBase,
+    excludePath: (p) => p.startsWith('.github/workflows/ai-reviewer'),
+  });
 }
 
 
@@ -378,13 +395,16 @@ async function main() {
   const carriedCleared = (reviewedSha, cleared = []) =>
     !cleared.length && reviewedSha === lastReviewedSha ? extractClearedBlock(statusComment?.body) : null;
 
+  let ciChecksBlock = '';
+  let verifyCiChecksBlock = '';
+
   const verifyOnlyAndFinish = async ({ reviewedSha, note, skipped = false, inputTokens = null }) => {
     let verifyOnly = null;
     if (needVerify) {
       try {
         verifyOnly = await verifyAndResolveThreads(octokit, client, {
           owner, repo, pull_number, pr, diffText: verifyView.diffText, config, allowResolve, fileStatusByPath, prHasNonRemovedFiles,
-          skippedForSize: verifyView.skippedForSize, truncated: verifyView.truncated,
+          skippedForSize: verifyView.skippedForSize, truncated: verifyView.truncated, ciChecksBlock: verifyCiChecksBlock,
         });
       } catch (err) {
         verifyOnly = { complete: false };
@@ -412,6 +432,17 @@ async function main() {
     });
     return;
   }
+
+  try {
+    const { trusted, hidden, excluded } = await fetchTrustedCiRuns(octokit, { owner, repo, headSha: pr.headSha, files });
+    if (hidden > 0) core.info(`CI block: hiding ${hidden} check run(s) — workflow added/modified by this PR or unattributable.`);
+    if (excluded > 0) core.info(`CI block: excluding ${excluded} reviewer-workflow check run(s) (not evidence about the code).`);
+    ciChecksBlock = renderCiChecksBlock(trusted, hidden);
+    verifyCiChecksBlock = renderCiChecksBlock(trusted, hidden, '');
+  } catch (err) {
+    core.warning(`Could not fetch CI check runs for ${pr.headSha.slice(0, 7)} (reviewing without them): ${err.message}`);
+  }
+
   if (findingsDone) {
     core.info(`Head ${pr.headSha.slice(0, 7)} already reviewed by tier 3; re-checking verification only.`);
     await verifyOnlyAndFinish({ reviewedSha: pr.headSha, note: 'Findings already posted for this commit — re-checked open threads only.' });
@@ -455,29 +486,6 @@ async function main() {
   }
   if (contextParts.length) system.push({ type: 'text', text: contextParts.join('\n\n---\n\n'), cache_control: { type: 'ephemeral' } });
   system.push({ type: 'text', text: PRIMARY_RULES_REMINDER, cache_control: { type: 'ephemeral' } });
-
-  let ciChecksBlock = '';
-  try {
-    const [checkRuns, workflowRuns] = await Promise.all([
-      octokit.paginate(octokit.rest.checks.listForRef, { owner, repo, ref: pr.headSha, per_page: 100 }),
-      octokit.paginate(octokit.rest.actions.listWorkflowRunsForRepo, { owner, repo, head_sha: pr.headSha, per_page: 100 }),
-    ]);
-    const changedFiles = new Set(files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean)));
-    const workflowExistsOnBase = (p) => {
-      const abs = confineToRepo(REPO_ROOT, p);
-      return abs != null && existsSync(abs);
-    };
-    const { trusted, hidden, excluded } = trustedCheckRuns(checkRuns, workflowRuns, {
-      changedFiles,
-      workflowExistsOnBase,
-      excludePath: (p) => p.startsWith('.github/workflows/ai-reviewer'),
-    });
-    if (hidden > 0) core.info(`CI block: hiding ${hidden} check run(s) — workflow added/modified by this PR or unattributable.`);
-    if (excluded > 0) core.info(`CI block: excluding ${excluded} reviewer-workflow check run(s) (not evidence about the code).`);
-    ciChecksBlock = renderCiChecksBlock(trusted, hidden);
-  } catch (err) {
-    core.warning(`Could not fetch CI check runs for ${pr.headSha.slice(0, 7)} (reviewing without them): ${err.message}`);
-  }
 
   const userMessage = [
     `PR #${pull_number}: ${sanitizeText(pr.title, 300)}`,
@@ -593,7 +601,7 @@ async function main() {
     try {
       verifyStats = await verifyAndResolveThreads(octokit, client, {
         owner, repo, pull_number, pr, diffText: verifyView.diffText, config, allowResolve, fileStatusByPath, prHasNonRemovedFiles,
-        skippedForSize: verifyView.skippedForSize, truncated: verifyView.truncated,
+        skippedForSize: verifyView.skippedForSize, truncated: verifyView.truncated, ciChecksBlock: verifyCiChecksBlock,
       });
     } catch (err) {
       verifyStats = { complete: false };

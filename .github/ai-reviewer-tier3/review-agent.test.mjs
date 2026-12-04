@@ -66,6 +66,12 @@ test('renderCiChecksBlock reports completed conclusions and marks pending checks
   assert.match(block, /never clears a concern its tests do not assert/, 'must not license oracle-substitution for clearing');
 });
 
+test('renderCiChecksBlock can leave out the review-loop rule, so the verify pass gets only the results', () => {
+  const forVerify = renderCiChecksBlock([{ name: 'validate', status: 'completed', conclusion: 'success' }], 0, '');
+  assert.match(forVerify, /- validate: success/);
+  assert.doesNotMatch(forVerify, /YOUR PREMISE|If you still file the finding/, 'instructions about filing findings do not belong in verify');
+});
+
 test('renderCiChecksBlock is empty without checks and caps + sanitizes untrusted names', () => {
   assert.equal(renderCiChecksBlock([]), '');
   assert.equal(renderCiChecksBlock(undefined), '');
