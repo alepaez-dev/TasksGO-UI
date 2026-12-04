@@ -174,6 +174,7 @@ export {
   type ProjectPickerProject,
 } from './components/ProjectPicker';
 export { Drawer, type DrawerProps } from './components/Drawer';
+export { SidePanel, type SidePanelProps } from './components/SidePanel';
 export {
   TaskDrawer,
   TaskDrawerField,

@@ -4,11 +4,13 @@ import {
   useLayoutEffect,
   useRef,
   type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../utils/cn';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import styles from './Popover.module.css';
 
 type PopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
@@ -75,6 +77,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
     ref,
   ) => {
     const innerRef = useRef<HTMLDivElement>(null);
+    const mergedRef = useMergedRef(innerRef, ref);
 
     useLayoutEffect(() => {
       if (!open) return;
@@ -102,11 +105,21 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
 
     useEffect(() => {
       if (!open) return;
+      // Handles Escape from outside the popover and outside open modals in the capture phase, and marks it handled.
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') onOpenChange(false);
+        if (event.key !== 'Escape') return;
+        const target = event.target;
+        const fromPopover =
+          target instanceof Node && innerRef.current?.contains(target);
+        const fromOpenModal =
+          target instanceof Element &&
+          target.closest('[data-ds-overlay="open"]') !== null;
+        if (fromPopover || fromOpenModal) return;
+        event.preventDefault();
+        onOpenChange(false);
       };
-      document.addEventListener('keydown', onKeyDown);
-      return () => document.removeEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
+      return () => document.removeEventListener('keydown', onKeyDown, true);
     }, [open, onOpenChange]);
 
     useEffect(() => {
@@ -137,24 +150,23 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
     if (!open) return null;
     if (typeof document === 'undefined') return null;
 
-    const mergedRef = (node: HTMLDivElement | null) => {
-      innerRef.current = node;
-      if (typeof ref === 'function') {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
-    };
+    function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      onOpenChange(false);
+    }
 
     return createPortal(
-      <div
-        ref={mergedRef}
-        role="dialog"
-        tabIndex={-1}
-        className={cn(styles.popover, className)}
-        {...rest}
-      >
-        {children}
+      <div role="presentation" onKeyDown={handleKeyDown}>
+        <div
+          ref={mergedRef}
+          role="dialog"
+          tabIndex={-1}
+          className={cn(styles.popover, className)}
+          {...rest}
+        >
+          {children}
+        </div>
       </div>,
       document.body,
     );

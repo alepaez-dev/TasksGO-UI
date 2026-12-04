@@ -1,0 +1,87 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-side-panel);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ds-transition-duration-slow)
+    var(--ds-transition-timing-function);
+}
+
+.layer.open {
+  opacity: 1;
+}
+
+.tint {
+  background-color: var(--ds-color-overlay-backdrop-subtle);
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ds-space-side-panel-width);
+  max-width: calc(100vw - var(--ds-space-side-panel-viewport-gap));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--ds-color-surface-secondary);
+  border-left: 1px solid var(--ds-color-border-default);
+  box-shadow: var(--ds-elevation-side-panel);
+  pointer-events: none;
+  transform: translateX(100%);
+  transition: transform var(--ds-transition-duration-slow)
+    var(--ds-transition-timing-function);
+}
+
+.open .panel {
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-scale-sm);
+  height: var(--ds-space-layout-header-height);
+  padding: 0 var(--ds-space-scale-md);
+  background-color: var(--ds-color-header-background);
+  backdrop-filter: var(--ds-effect-blur);
+  -webkit-backdrop-filter: var(--ds-effect-blur);
+  border-bottom: 1px solid var(--ds-color-border-default);
+}
+
+.leading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ds-space-scale-sm);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ds-space-scale-sm);
+}
+
+.divider {
+  width: 1px;
+  height: var(--ds-space-side-panel-divider-height);
+  background-color: var(--ds-color-border-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .panel {
+    transition: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { forwardRef, useRef, type InputHTMLAttributes } from 'react';
 import { Icon } from '../Icon';
 import { cn } from '../../utils/cn';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import styles from './SearchInput.module.css';
 
 type SearchInputSize = 'sm' | 'md';
@@ -29,11 +30,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   ) => {
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const setInputRef = (node: HTMLInputElement | null) => {
-      inputRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    };
+    const setInputRef = useMergedRef(inputRef, ref);
 
     const handleClear = () => {
       inputRef.current?.focus();

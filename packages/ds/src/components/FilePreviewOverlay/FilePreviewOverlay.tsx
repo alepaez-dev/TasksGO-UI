@@ -8,6 +8,7 @@ import { evidenceIcon } from '../../utils/resolvePreview';
 import { isScriptScheme } from '../../utils/sanitizeHref';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import { usePendingAction } from '../../hooks/usePendingAction';
 import { useSwipe } from '../../hooks/useSwipe';
 import { breakpoints, type TransitionDuration } from '../../tokens/interaction';
@@ -98,11 +99,7 @@ export const FilePreviewOverlay = forwardRef<
       }
     }, [open, stacked]);
 
-    function setRefs(node: HTMLDivElement | null) {
-      panelRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    }
+    const setRefs = useMergedRef(panelRef, ref);
 
     const lastIndex = files.length - 1;
     const index = Math.min(Math.max(activeIndex, 0), Math.max(lastIndex, 0));
