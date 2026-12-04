@@ -59,8 +59,8 @@
 }
 
 .modeOnAsk {
-  background: var(--ds-color-activity-composer-ask-tab-background);
-  color: var(--ds-color-status-high);
+  background: var(--ds-color-badge-high-background);
+  color: var(--ds-color-badge-high-text);
 }
 
 .area {
