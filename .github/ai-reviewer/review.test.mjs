@@ -33,6 +33,9 @@ import {
   escapeHtmlText,
   mergeThreadComments,
   selectThreadsToVerify,
+  findingTextForVerify,
+  buildVerifyUserMessage,
+  fetchSinceReportDiffs,
   extractWindow,
   clampHunkTail,
   REVIEW_THREADS_QUERY,
@@ -53,6 +56,7 @@ import {
   buildFileContextSection,
   DEFAULT_CONFIG,
 } from './review.mjs';
+import { VERIFY_SYSTEM_PROMPT } from './prompts.mjs';
 
 let passed = 0;
 const check = (name, fn) => {
@@ -1190,6 +1194,135 @@ check('counterEvidence is surfaced in comments when meaningful, silent otherwise
   assert.match(summary, /⚖️ Weighed against: a comment says this ordering is intended/, 'summary blocks surface it too');
   const clamped = renderInlineBody({ ...base, counterEvidence: 'x'.repeat(600) });
   assert.match(clamped, /x{500}…/, 'long counter-evidence is clamped like body/suggestion');
+});
+
+check('selectThreadsToVerify forwards the finding as posted, not just its title', () => {
+  const finding = {
+    category: 'logic',
+    severity: 'low',
+    confidence: 'low',
+    title: 'Handle split',
+    body: 'A mid-word node split truncates @jordan_smith.',
+    suggestion: 'Join the text run.',
+    counterEvidence: 'nothing tests a handle containing _ through Markdown',
+    file: 'src/a.ts',
+    line: 3,
+    fp: 'fp-posted',
+  };
+  const threads = [
+    { id: 'T', isResolved: false, isOutdated: false, viewerCanResolve: true, comments: [botComment(renderInlineBody(finding, 'ai-reviewer-tier3'))] },
+  ];
+  const [item] = selectThreadsToVerify(threads, { botActor: BOT, markerPrefix: 'ai-reviewer-tier3' });
+  assert.match(item.findingText, /A mid-word node split truncates @jordan_smith\./);
+  assert.match(item.findingText, /Suggested fix:\*\* Join the text run\./);
+  assert.match(item.findingText, /Weighed against: nothing tests a handle containing _ through Markdown/);
+  assert.doesNotMatch(item.findingText, /AI bug review|<!--|<\/?sub>/, 'the footer and marker are not part of the finding');
+  assert.equal(findingTextForVerify(undefined), '');
+});
+
+check('the verify message carries the posted finding, the changes since filing and the CI results ahead of the full diff', () => {
+  const msg = buildVerifyUserMessage({
+    pr: { number: 7, headSha: '5d514fefd91071c2a5ede0d72c6251ba0aa86cac' },
+    items: [{ ref: 't0', file: 'a.ts', line: 3, title: 'Handle split', findingText: 'nothing tests a handle containing _', currentCode: '     3  x' }],
+    diffText: '### a.ts  (added, +1/-0)\n+      1  x',
+    sinceReport: [{ sha: '58f6ba85a65cee106436b238ec4f02344bb65dac', refs: ['t0'], text: '### a.test.ts  (modified, +1/-0)\n+      9  it()', chars: 40 }],
+    ciChecksBlock: 'CI check results at this commit:\n- validate: success',
+  });
+  assert.match(msg, /Finding as posted: nothing tests a handle containing _/);
+  assert.match(msg, /--- 58f6ba8\.\.5d514fe \(findings t0 were filed against 58f6ba8\) ---\n### a\.test\.ts/);
+  assert.match(msg, /- validate: success/);
+  const since = msg.indexOf('== CHANGES SINCE THE FINDING WAS FILED ==');
+  const ci = msg.indexOf('== CI CHECK RESULTS AT HEAD ==');
+  const full = msg.indexOf('== FULL PULL REQUEST DIFF');
+  assert.ok(since > 0 && since < ci && ci < full, 'new evidence comes before the full diff');
+});
+
+check('the verify message says so when there are no changes since filing or no CI results', () => {
+  const msg = buildVerifyUserMessage({ pr: { number: 7, headSha: 'f'.repeat(40) }, items: [], diffText: '' });
+  assert.match(msg, /== CHANGES SINCE THE FINDING WAS FILED ==[^=]*\(not available for these findings\)/);
+  assert.match(msg, /== CI CHECK RESULTS AT HEAD ==\n\(not available for this run\)/);
+});
+
+check('every section the verify prompt relies on is one the verify message renders', () => {
+  const msg = buildVerifyUserMessage({ pr: { number: 1, headSha: 'f'.repeat(40) }, items: [], diffText: '' });
+  for (const heading of ['CHANGES SINCE THE FINDING WAS FILED', 'CI CHECK RESULTS AT HEAD']) {
+    assert.ok(VERIFY_SYSTEM_PROMPT.includes(heading), `the prompt must name "${heading}"`);
+    assert.ok(msg.includes(`== ${heading} ==`), `the message must render "${heading}"`);
+  }
+});
+
+const checkAsync = async (name, fn) => {
+  await fn();
+  passed += 1;
+  console.log(`  ✓ ${name}`);
+};
+
+await checkAsync('fetchSinceReportDiffs shows each filing commit once and refuses to guess across rewritten history', async () => {
+  const head = 'h'.repeat(40);
+  const filedA = 'a'.repeat(40);
+  const filedB = 'b'.repeat(40);
+  const filedC = 'c'.repeat(40);
+  const responses = {
+    [`${filedA}...${head}`]: {
+      data: {
+        status: 'ahead',
+        files: [
+          { filename: 'src/m.test.tsx', status: 'modified', additions: 1, deletions: 0, patch: "@@ -1,1 +1,2 @@\n a\n+it('marks @jordan_smith whole')" },
+          { filename: 'src/old.ts', status: 'removed', additions: 0, deletions: 1, patch: '@@ -1,1 +0,0 @@\n-x' },
+        ],
+      },
+    },
+    [`${filedB}...${head}`]: { data: { status: 'diverged', files: [] } },
+  };
+  const calls = [];
+  const octokit = {
+    rest: {
+      repos: {
+        compareCommitsWithBasehead: async ({ basehead }) => {
+          calls.push(basehead);
+          if (!responses[basehead]) throw Object.assign(new Error('Not Found'), { status: 404 });
+          return responses[basehead];
+        },
+      },
+    },
+  };
+  const items = [
+    { ref: 't0', asReviewedSha: filedA },
+    { ref: 't1', asReviewedSha: filedA },
+    { ref: 't2', asReviewedSha: filedB },
+    { ref: 't3', asReviewedSha: filedC },
+    { ref: 't4', asReviewedSha: head },
+    { ref: 't5', asReviewedSha: null },
+  ];
+  const sections = await fetchSinceReportDiffs(octokit, { owner: 'o', repo: 'r', headSha: head, items, config: DEFAULT_CONFIG });
+  assert.equal(calls.length, 3, 'one compare per distinct filing commit, none for the head itself or an unknown commit');
+  assert.deepEqual(sections.map((s) => s.refs), [['t0', 't1'], ['t2'], ['t3']]);
+  assert.match(sections[0].text, /### src\/m\.test\.tsx[\s\S]*marks @jordan_smith whole/);
+  assert.match(sections[0].text, /Removed since the finding was filed: src\/old\.ts/);
+  assert.match(sections[1].text, /cannot be isolated/);
+  assert.match(sections[2].text, /could not be retrieved/);
+});
+
+await checkAsync('fetchSinceReportDiffs never spends more than its size budget, and says where it cut', async () => {
+  const lines = Array.from({ length: 20 }, (_, j) => `+const v${j} = ${j};`).join('\n');
+  const files = Array.from({ length: 10 }, (_, i) => ({ filename: `f${i}.ts`, status: 'modified', additions: 20, deletions: 0, patch: `@@ -1,1 +1,21 @@\n a\n${lines}` }));
+  const octokit = { rest: { repos: { compareCommitsWithBasehead: async () => ({ data: { status: 'ahead', files } }) } } };
+  const items = [
+    { ref: 't0', asReviewedSha: 'a'.repeat(40) },
+    { ref: 't1', asReviewedSha: 'b'.repeat(40) },
+  ];
+  const budget = 1500;
+  const sections = await fetchSinceReportDiffs(octokit, {
+    owner: 'o',
+    repo: 'r',
+    headSha: 'h'.repeat(40),
+    items,
+    config: { ...DEFAULT_CONFIG, maxVerifySinceReportChars: budget },
+  });
+  assert.ok(sections.reduce((n, s) => n + s.chars, 0) <= budget);
+  assert.match(sections[0].text, /### f0\.ts/);
+  assert.match(sections[0].text, /Truncated to fit a size budget/);
+  assert.match(sections[1].text, /omitted|Truncated to fit a size budget/);
 });
 
 console.log(`\nAll ${passed} self-tests passed.`);

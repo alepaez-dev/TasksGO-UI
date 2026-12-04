@@ -104,6 +104,8 @@ export const DEFAULT_CONFIG = {
   verifyWindowLines: 40, // lines of current code shown around each finding's location
   maxVerifyFileChars: 60000, // don't ship a finding's whole file to Claude if it exceeds this
   maxVerifyReviewedChars: 150000, // aggregate cap on ALL as-reviewed windows per run (they are additive; verify is outside the cost governor)
+  maxVerifySinceReportChars: 60000,
+  maxVerifyFindingChars: 2000,
   maxVerifyOutputTokens: 24000,
   ignore: [
     '**/package-lock.json',
@@ -199,7 +201,8 @@ const VERIFY_SCHEMA = {
           status: { type: 'string', enum: ['fixed', 'still_present', 'unsure'] },
           reason: {
             type: 'string',
-            description: 'One sentence. If fixed, say where/how the fix appears (it may be elsewhere in the diff, not at the original line).',
+            description:
+              'One sentence. If fixed, say where/how the fix appears (it may be elsewhere in the diff, not at the original line), or which test added since the finding was filed proves it.',
           },
         },
         required: ['ref', 'status', 'reason'],
@@ -733,7 +736,7 @@ async function requestFindings(client, config, system, userMessage) {
   };
 }
 
-function buildVerifyUserMessage({ pr, items, diffText, skippedForSize = [], truncated = false }) {
+export function buildVerifyUserMessage({ pr, items, diffText, skippedForSize = [], truncated = false, sinceReport = [], ciChecksBlock = '' }) {
   const parts = [];
   parts.push(`Pull request #${pr.number} — re-checking ${items.length} previously-reported finding(s) at head ${pr.headSha}.`);
   if (skippedForSize.length || truncated) {
@@ -752,6 +755,7 @@ function buildVerifyUserMessage({ pr, items, diffText, skippedForSize = [], trun
       `\n--- finding ref=${item.ref} ---`,
       `Location: ${loc}`,
       `Title: ${sanitizeText(item.title, 200)}`,
+      item.findingText ? `Finding as posted: ${item.findingText}` : '',
       item.originalHunk ? `Original diff hunk:\n${item.originalHunk}` : '',
       item.asReviewedCode
         ? `Code AS REVIEWED around ${loc} (commit ${String(item.asReviewedSha).slice(0, 7)} — the state the finding was filed against; compare with the current code below):\n${item.asReviewedCode}`
@@ -762,6 +766,17 @@ function buildVerifyUserMessage({ pr, items, diffText, skippedForSize = [], trun
     ].filter(Boolean);
     parts.push(block.join('\n'));
   }
+  const head7 = pr.headSha.slice(0, 7);
+  parts.push(
+    '\n== CHANGES SINCE THE FINDING WAS FILED ==\n' +
+      'Lines are `<flag> <new-line-number>  <code>`; `+` are added, `-` removed.' +
+      (sinceReport.length
+        ? sinceReport
+            .map((s) => `\n\n--- ${s.sha.slice(0, 7)}..${head7} (findings ${s.refs.join(', ')} were filed against ${s.sha.slice(0, 7)}) ---\n${s.text}`)
+            .join('')
+        : '\n\n(not available for these findings)'),
+  );
+  parts.push(`\n== CI CHECK RESULTS AT HEAD ==\n${ciChecksBlock || '(not available for this run)'}`);
   parts.push(
     '\n== FULL PULL REQUEST DIFF (base..head) — a fix may appear HERE, not at the finding’s own line ==\n' +
       'Lines are `<flag> <new-line-number>  <code>`; `+` are added, `-` removed.\n\n' +
@@ -962,6 +977,16 @@ export function clampHunkTail(hunk, max = 1500) {
   return `(hunk truncated — showing the last ${max} chars, which end at the flagged line)\n…${str.slice(-max)}`;
 }
 
+export function findingTextForVerify(body) {
+  return String(body ?? '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('<sub>🤖'))
+    .join('\n')
+    .replace(/<\/?sub>/g, '')
+    .trim();
+}
+
 export function selectThreadsToVerify(threads, { botActor, markerPrefix = 'ai-reviewer' } = {}) {
   const out = [];
   for (const thread of threads || []) {
@@ -986,6 +1011,7 @@ export function selectThreadsToVerify(threads, { botActor, markerPrefix = 'ai-re
       file: typeof finding.file === 'string' ? finding.file : null,
       line: Number.isInteger(rawLine) ? rawLine : null,
       title: typeof finding.title === 'string' ? finding.title : '',
+      findingText: findingTextForVerify(root.body),
       originalHunk: typeof root.diffHunk === 'string' ? root.diffHunk : '',
       asReviewedSha: typeof root.originalCommitOid === 'string' ? root.originalCommitOid : null,
       lastVerifyStatus,
@@ -1355,6 +1381,56 @@ async function fetchFileAtRef(octokit, owner, repo, path, ref) {
   }
 }
 
+export async function fetchSinceReportDiffs(octokit, { owner, repo, headSha, items, config }) {
+  const refsBySha = new Map();
+  for (const item of items || []) {
+    const sha = item.asReviewedSha;
+    if (!sha || sha === headSha) continue;
+    if (!refsBySha.has(sha)) refsBySha.set(sha, []);
+    refsBySha.get(sha).push(item.ref);
+  }
+  let budget = config.maxVerifySinceReportChars ?? 60000;
+  const sections = [];
+  for (const [sha, refs] of refsBySha) {
+    const section = { sha, refs, text: '', chars: 0 };
+    sections.push(section);
+    if (budget < 500) {
+      section.text = '(omitted — the size budget for this section was used up by the sections above)';
+      continue;
+    }
+    let data;
+    try {
+      ({ data } = await octokit.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${sha}...${headSha}` }));
+    } catch (err) {
+      core.warning(`Could not fetch the changes since ${sha.slice(0, 7)} for verification: ${err.message}`);
+      section.text = '(could not be retrieved — decide from the snapshots and the full diff)';
+      continue;
+    }
+    if (data?.status === 'identical') {
+      section.text = '(no changes since this finding was filed)';
+      continue;
+    }
+    if (data?.status !== 'ahead') {
+      section.text = '(cannot be isolated — the branch history was rewritten after this finding was filed; decide from the snapshots and the full diff)';
+      continue;
+    }
+    const files = Array.isArray(data.files) ? data.files : [];
+    const { diffText, skippedForSize, truncated } = buildDiffContext(files, { ...config, maxTotalDiffChars: budget });
+    const removed = files.filter((f) => f.status === 'removed').map((f) => f.filename);
+    section.text = [
+      diffText || '(no reviewable changes)',
+      removed.length ? `Removed since the finding was filed: ${removed.join(', ')}` : '',
+      skippedForSize.length ? `Too large to show: ${skippedForSize.join(', ')}` : '',
+      truncated ? 'Truncated to fit a size budget — later files are not shown.' : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    section.chars = diffText.length;
+    budget -= diffText.length;
+  }
+  return sections;
+}
+
 function isPermissionError(err) {
   if (!err) return false;
   if (err.status === 403) return true;
@@ -1375,7 +1451,7 @@ export function shouldResolveThread({ status, allowResolve, resolveVerifiedFixes
   return status === 'fixed' && !!allowResolve && !!resolveVerifiedFixes && !!diffComplete;
 }
 
-export async function verifyAndResolveThreads(octokit, client, { owner, repo, pull_number, pr, diffText, config, allowResolve, fileStatusByPath, prHasNonRemovedFiles, skippedForSize = [], truncated = false }) {
+export async function verifyAndResolveThreads(octokit, client, { owner, repo, pull_number, pr, diffText, config, allowResolve, fileStatusByPath, prHasNonRemovedFiles, skippedForSize = [], truncated = false, ciChecksBlock = '' }) {
   const stats = { verified: 0, resolved: 0, repliesPosted: 0, skippedCap: 0, usage: null, costUsd: null, complete: true };
   const diffComplete = diffIsComplete(skippedForSize, truncated);
   const markerPrefix = config.markerPrefix ?? 'ai-reviewer';
@@ -1421,6 +1497,7 @@ export async function verifyAndResolveThreads(octokit, client, { owner, repo, pu
   let reviewedBudget = config.maxVerifyReviewedChars ?? 150000;
   for (const item of items) {
     item.originalHunk = clampHunkTail(item.originalHunk);
+    item.findingText = sanitizeText(item.findingText, config.maxVerifyFindingChars ?? 2000);
     item.asReviewedCode = '';
     item.asReviewedNote = '';
     if (item.file && item.asReviewedSha) {
@@ -1481,7 +1558,13 @@ export async function verifyAndResolveThreads(octokit, client, { owner, repo, pu
 
   if (toVerify.length) {
     const system = [{ type: 'text', text: VERIFY_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }];
-    const userMessage = buildVerifyUserMessage({ pr, items: toVerify, diffText, skippedForSize, truncated });
+    const sinceReport = await fetchSinceReportDiffs(octokit, { owner, repo, headSha: pr.headSha, items: toVerify, config });
+    core.info(
+      `Verify context: changes since filing for ${sinceReport.length} commit(s) ` +
+        `(${sinceReport.map((s) => `${s.sha.slice(0, 7)}: ${s.chars} chars`).join(', ') || 'none'}) · ` +
+        `CI results ${ciChecksBlock ? 'included' : 'not available'}.`,
+    );
+    const userMessage = buildVerifyUserMessage({ pr, items: toVerify, diffText, skippedForSize, truncated, sinceReport, ciChecksBlock });
     let overBudget = false;
     if (config.maxInputTokens) {
       let verifyInputTokens = null;
