@@ -5,6 +5,7 @@ export const elevation = {
   floatingSearch: '0 25px 50px -12px rgba(0, 0, 0, 0.05)',
   floatingActionBar: '0 25px 50px -12px rgba(0, 0, 0, 0.05)',
   drawer: '4px 0 24px rgba(0, 0, 0, 0.12)',
+  sidePanel: '-18px 0 48px rgba(15, 17, 21, 0.12)',
   fab: '0 4px 16px rgba(0, 0, 0, 0.18)',
   bottomSheet: '0 -8px 24px rgba(0, 0, 0, 0.12)',
   dragLift: '0 12px 24px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.12)',

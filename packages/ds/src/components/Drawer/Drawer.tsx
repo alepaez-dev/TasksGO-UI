@@ -3,6 +3,7 @@ import { Icon } from '../Icon';
 import { OverlayShell } from '../_internal/OverlayShell';
 import { cn } from '../../utils/cn';
 import { useFocusTrap, FOCUSABLE_SELECTOR } from '../../hooks/useFocusTrap';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import { type TransitionDuration } from '../../tokens/interaction';
 import styles from './Drawer.module.css';
 
@@ -45,11 +46,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
 
     useFocusTrap(panelRef, open, { autoFocus: false });
 
-    function setRefs(node: HTMLDivElement | null) {
-      panelRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    }
+    const setRefs = useMergedRef(panelRef, ref);
 
     function handleOpened() {
       if (onOpened) {

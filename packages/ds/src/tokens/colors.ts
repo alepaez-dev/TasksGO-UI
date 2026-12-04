@@ -243,6 +243,7 @@ export const colors = {
 
   overlay: {
     backdrop: 'rgba(0, 0, 0, 0.5)',
+    backdropSubtle: 'rgba(15, 17, 21, 0.1)',
   },
 
   taskDrawer: {

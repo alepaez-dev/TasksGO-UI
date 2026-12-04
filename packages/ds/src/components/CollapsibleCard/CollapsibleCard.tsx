@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Icon } from '../Icon';
 import { cn } from '../../utils/cn';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import styles from './CollapsibleCard.module.css';
 
 type CollapsibleCardVariant = 'default' | 'subtle';
@@ -42,11 +43,7 @@ export const CollapsibleCard = forwardRef<
   ) => {
     const detailsRef = useRef<HTMLDetailsElement>(null);
 
-    function setRefs(node: HTMLDetailsElement | null) {
-      detailsRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    }
+    const setRefs = useMergedRef(detailsRef, ref);
 
     useEffect(() => {
       const el = detailsRef.current;

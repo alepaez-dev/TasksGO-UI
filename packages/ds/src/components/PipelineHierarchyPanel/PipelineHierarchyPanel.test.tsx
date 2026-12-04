@@ -277,6 +277,29 @@ describe('PipelineHierarchyPanel', () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 
+  it('marks the Escape that cancels a drag so surfaces around it stay open', () => {
+    const { container } = render(
+      <PipelineHierarchyPanel
+        title="Pipeline Hierarchy"
+        stages={stages}
+        onReorder={() => {}}
+      />,
+    );
+    mockRowRects(container);
+    const handles = screen.getAllByRole('button', { name: /Reorder/ });
+
+    firePointer(handles[0], 'pointerDown', {
+      button: 0,
+      pointerId: 1,
+      clientX: 10,
+      clientY: midOf(0),
+    });
+    const escape = createEvent.keyDown(handles[0], { key: 'Escape' });
+    fireEvent(handles[0], escape);
+
+    expect(escape.defaultPrevented).toBe(true);
+  });
+
   it('fires onReorder on Alt+ArrowUp on the drag handle', () => {
     const onReorder = vi.fn();
     render(

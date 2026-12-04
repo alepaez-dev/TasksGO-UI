@@ -5,6 +5,7 @@ import { IconButton } from '../../IconButton';
 import { OverlayShell } from '../OverlayShell';
 import { cn } from '../../../utils/cn';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
+import { useMergedRef } from '../../../hooks/useMergedRef';
 import {
   type DialogLifecycleProps,
   type DialogPresentation,
@@ -67,11 +68,7 @@ export const DialogShell = forwardRef<HTMLDivElement, DialogShellProps>(
     const titleId = `${id}-title`;
     const descId = `${id}-desc`;
 
-    function setRefs(node: HTMLDivElement | null) {
-      panelRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    }
+    const setRefs = useMergedRef(panelRef, ref);
 
     function handleOpened() {
       if (onOpened) {

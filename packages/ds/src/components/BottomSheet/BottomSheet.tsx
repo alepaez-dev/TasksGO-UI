@@ -8,6 +8,7 @@ import { OverlayShell } from '../_internal/OverlayShell';
 import { cn } from '../../utils/cn';
 import { useFocusTrap, FOCUSABLE_SELECTOR } from '../../hooks/useFocusTrap';
 import { useDragToDismiss } from '../../hooks/useDragToDismiss';
+import { useMergedRef } from '../../hooks/useMergedRef';
 import { type TransitionDuration } from '../../tokens/interaction';
 import styles from './BottomSheet.module.css';
 
@@ -62,11 +63,7 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
         ?.focus();
     }
 
-    function setRefs(node: HTMLDivElement | null) {
-      panelRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) Object.assign(ref, { current: node });
-    }
+    const setRefs = useMergedRef(panelRef, ref);
 
     const dragStyle: CSSProperties | undefined =
       dragY > 0

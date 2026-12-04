@@ -77,7 +77,7 @@ export function useDragReorder<T>({
     session.handle.removeEventListener('pointermove', session.onMove);
     session.handle.removeEventListener('pointerup', session.onUp);
     session.handle.removeEventListener('pointercancel', session.onUp);
-    document.removeEventListener('keydown', session.onKey);
+    document.removeEventListener('keydown', session.onKey, true);
     if (session.handle.hasPointerCapture?.(session.pointerId)) {
       session.handle.releasePointerCapture(session.pointerId);
     }
@@ -178,8 +178,11 @@ export function useDragReorder<T>({
       onUp: (e) => {
         endSession(e.type === 'pointerup');
       },
+      // Handles Escape in the capture phase and marks it handled.
       onKey: (e) => {
-        if (e.key === 'Escape') endSession(false);
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        endSession(false);
       },
     };
     sessionRef.current = session;
@@ -187,7 +190,7 @@ export function useDragReorder<T>({
     handle.addEventListener('pointermove', session.onMove);
     handle.addEventListener('pointerup', session.onUp);
     handle.addEventListener('pointercancel', session.onUp);
-    document.addEventListener('keydown', session.onKey);
+    document.addEventListener('keydown', session.onKey, true);
   };
 
   const onKeyDown = (

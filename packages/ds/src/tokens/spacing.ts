@@ -164,6 +164,11 @@ export const spacing = {
     closeButtonInsetRight: '3px',
     width: '480px',
   },
+  sidePanel: {
+    width: 'clamp(760px, 64vw, 1060px)',
+    viewportGap: '48px',
+    dividerHeight: '20px',
+  },
   taskDrawer: {
     paddingX: '32px',
     paddingY: '24px',

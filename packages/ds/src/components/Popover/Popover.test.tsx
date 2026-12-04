@@ -1,7 +1,37 @@
-import { createRef, useRef } from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { createRef, useRef, type ReactNode } from 'react';
+import {
+  render,
+  screen,
+  fireEvent,
+  act,
+  createEvent,
+} from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+import { Drawer } from '../Drawer';
 import { Popover } from './Popover';
+
+function OpenPopover({
+  onOpenChange,
+  children,
+}: {
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={anchorRef}>Anchor</button>
+      <Popover
+        open
+        onOpenChange={onOpenChange}
+        anchorRef={anchorRef}
+        aria-label="Popover"
+      >
+        {children}
+      </Popover>
+    </>
+  );
+}
 
 function Harness({
   open,
@@ -44,6 +74,64 @@ describe('Popover', () => {
     render(<Harness open={true} onOpenChange={onOpenChange} />);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('marks the Escape it handles so surfaces around it stay open', () => {
+    render(<Harness open={true} onOpenChange={() => {}} />);
+    const escape = createEvent.keyDown(document.body, { key: 'Escape' });
+    fireEvent(document.body, escape);
+    expect(escape.defaultPrevented).toBe(true);
+  });
+
+  it('lets its content handle Escape first', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <OpenPopover onOpenChange={onOpenChange}>
+        <button
+          type="button"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') e.preventDefault();
+          }}
+        >
+          Cancel edit
+        </button>
+      </OpenPopover>,
+    );
+    const button = screen.getByRole('button', { name: 'Cancel edit' });
+    button.focus();
+    fireEvent.keyDown(button, { key: 'Escape' });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('closes on Escape from inside it when its content leaves the key alone', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <OpenPopover onOpenChange={onOpenChange}>
+        <button type="button">Copy ID</button>
+      </OpenPopover>,
+    );
+    const button = screen.getByRole('button', { name: 'Copy ID' });
+    button.focus();
+    fireEvent.keyDown(button, { key: 'Escape' });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('leaves Escape pressed in an open modal to the modal', () => {
+    const onOpenChange = vi.fn();
+    const onDrawerClose = vi.fn();
+    render(
+      <>
+        <OpenPopover onOpenChange={onOpenChange}>Card</OpenPopover>
+        <Drawer open onClose={onDrawerClose} aria-label="Task">
+          <button type="button">Save task</button>
+        </Drawer>
+      </>,
+    );
+    const button = screen.getByRole('button', { name: 'Save task' });
+    button.focus();
+    fireEvent.keyDown(button, { key: 'Escape' });
+    expect(onDrawerClose).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it('does not call onOpenChange when other keys are pressed', () => {
