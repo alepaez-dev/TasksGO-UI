@@ -39,9 +39,11 @@ function setup(props: Partial<ActivityComposerProps> = {}) {
 function StagedHarness({
   initial,
   withAttach = true,
+  removeLater = false,
 }: {
   initial: readonly { id: string; name: string; kind: 'image' | 'file' }[];
   withAttach?: boolean;
+  removeLater?: boolean;
 }) {
   const [attachments, setAttachments] = useState(initial);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -57,9 +59,12 @@ function StagedHarness({
       onAction={vi.fn()}
       onAttach={withAttach ? vi.fn() : undefined}
       attachments={attachments}
-      onRemoveAttachment={(id) =>
-        setAttachments((prev) => prev.filter((entry) => entry.id !== id))
-      }
+      onRemoveAttachment={(id) => {
+        const remove = () =>
+          setAttachments((prev) => prev.filter((entry) => entry.id !== id));
+        if (removeLater) setTimeout(remove, 50);
+        else remove();
+      }}
     />
   );
 }
@@ -223,6 +228,48 @@ describe('ActivityComposer', () => {
     );
   });
 
+  it('keeps focus on the next chip when the first is removed later', async () => {
+    render(
+      <StagedHarness
+        removeLater
+        initial={[
+          { id: 'a1', name: 'a.png', kind: 'image' },
+          { id: 'a2', name: 'b.log', kind: 'file' },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Remove a.png' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Remove a.png' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: 'Remove b.log' })).toHaveFocus();
+  });
+
+  it('falls back to the attach button when the only chip is removed later', async () => {
+    render(
+      <StagedHarness
+        removeLater
+        initial={[{ id: 'a1', name: 'only.png', kind: 'image' }]}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remove only.png' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Remove only.png' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: /attach/i })).toHaveFocus();
+  });
+
+  it('shows the send shortcut the caller passes', () => {
+    setup({ shortcutHint: 'Ctrl+↵' });
+    expect(screen.getByText('Ctrl+↵ to send')).toBeInTheDocument();
+  });
+
   it('names the field for what the mode will post', () => {
     const { rerender } = render(
       <ActivityComposer
@@ -294,6 +341,19 @@ describe('ActivityComposer', () => {
       attachments: [
         { id: 'a1', name: 'done.png', kind: 'image' },
         { id: 'a2', name: 'busy.csv', kind: 'file', uploadFraction: 0.64 },
+      ],
+    });
+    expect(screen.getByRole('button', { name: 'Comment' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('refuses to post while an upload reports no usable progress', async () => {
+    const { onSubmit } = setup({
+      onAttach: vi.fn(),
+      attachments: [
+        { id: 'a1', name: 'empty.log', kind: 'file', uploadFraction: NaN },
       ],
     });
     expect(screen.getByRole('button', { name: 'Comment' })).toBeDisabled();

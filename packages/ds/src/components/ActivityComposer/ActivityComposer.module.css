@@ -140,8 +140,14 @@
   box-shadow: var(--ds-focus-ring);
 }
 
-.hint {
+.send {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-activity-composer-foot-gap);
   margin-left: auto;
+}
+
+.hint {
   margin-right: var(--ds-space-activity-composer-hint-gap);
   font-family: var(--ds-font-family-mono);
   font-size: var(--ds-text-activity-composer-hint-font-size);

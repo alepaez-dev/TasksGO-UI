@@ -43,11 +43,12 @@ describe('FileChip', () => {
     expect(screen.getByText('0%')).toBeInTheDocument();
   });
 
-  it('treats a non-finite progress as settled rather than drawing a broken bar', () => {
+  it('draws no bar or percentage for a non-finite progress', () => {
     const { container } = render(
       <FileChip label="a.csv" kind="file" uploadFraction={NaN} />,
     );
     expect(bar(container)).toBeNull();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('still resolves an icon for a name with no extension', () => {

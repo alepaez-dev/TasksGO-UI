@@ -29,7 +29,7 @@ interface CommentCardStoryArgs {
   query?: string;
   mentions?: readonly string[];
   attachments?: readonly ActivityAttachment[];
-  onOpenAttachment?: (index: number) => void;
+  onOpenAttachment?: (id: string) => void;
   replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;

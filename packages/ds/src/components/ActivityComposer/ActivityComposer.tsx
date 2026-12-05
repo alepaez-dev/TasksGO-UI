@@ -66,6 +66,7 @@ export interface ActivityComposerProps extends Omit<
   onRemoveAttachment?: (id: string) => void;
   placeholder?: string;
   submitting?: boolean;
+  shortcutHint?: string;
 }
 
 export const ActivityComposer = forwardRef<
@@ -87,6 +88,7 @@ export const ActivityComposer = forwardRef<
       onRemoveAttachment,
       placeholder,
       submitting = false,
+      shortcutHint,
       className,
       ...rest
     },
@@ -105,15 +107,14 @@ export const ActivityComposer = forwardRef<
     const attachRef = useRef<HTMLButtonElement>(null);
 
     const removeAttachment = (id: string, index: number): void => {
-      const focusIndexAfterRemoval = index > 0 ? index - 1 : 0;
+      const buttons =
+        attachmentsRef.current?.querySelectorAll<HTMLButtonElement>(
+          '[data-file-chip-remove]',
+        );
+      const neighbor = buttons?.[index - 1] ?? buttons?.[index + 1];
       onRemoveAttachment?.(id);
       requestAnimationFrame(() => {
-        const buttons =
-          attachmentsRef.current?.querySelectorAll<HTMLButtonElement>(
-            '[data-file-chip-remove]',
-          );
-        const next = buttons?.[focusIndexAfterRemoval];
-        if (next) next.focus();
+        if (neighbor?.isConnected) neighbor.focus();
         else (attachRef.current ?? textareaRef.current)?.focus();
       });
     };
@@ -251,15 +252,19 @@ export const ActivityComposer = forwardRef<
                 />
               </>
             )}
-            <span className={styles.hint}>⌘↵ to send</span>
-            <Button
-              variant="primary"
-              className={cn(mode === 'ask' && styles.submitAsk)}
-              disabled={!canSubmit}
-              onClick={onSubmit}
-            >
-              {MODE_LABEL[mode]}
-            </Button>
+            <div className={styles.send}>
+              {shortcutHint && (
+                <span className={styles.hint}>{shortcutHint} to send</span>
+              )}
+              <Button
+                variant="primary"
+                className={cn(mode === 'ask' && styles.submitAsk)}
+                disabled={!canSubmit}
+                onClick={onSubmit}
+              >
+                {MODE_LABEL[mode]}
+              </Button>
+            </div>
           </div>
           <span role="status" className={styles.srOnly}>
             {attachments.length > 0

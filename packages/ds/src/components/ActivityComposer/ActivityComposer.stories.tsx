@@ -8,6 +8,8 @@ import {
 import { useMarkdownEditor } from '../../hooks/useMarkdownEditor';
 import { JORDAN } from '../../utils/activity/testFixtures';
 
+let nextAttachmentId = 0;
+
 interface StatefulComposerProps {
   initialValue?: string;
   initialMode?: ActivityComposerMode;
@@ -53,20 +55,20 @@ const StatefulComposer = ({
         onModeChange={setMode}
         onChange={setValue}
         onAction={applyAction}
+        shortcutHint="⌘↵"
         attachments={attachments}
         onAttach={
           withAttach || uploadingDemo
-            ? (files) =>
-                setAttachments((all) => [
-                  ...all,
-                  ...files.map((file) => ({
-                    id: `${file.name}-${all.length}`,
-                    name: file.name,
-                    kind: file.type.startsWith('image/')
-                      ? ('image' as const)
-                      : ('file' as const),
-                  })),
-                ])
+            ? (files) => {
+                const added = files.map((file) => ({
+                  id: `attachment-${nextAttachmentId++}`,
+                  name: file.name,
+                  kind: file.type.startsWith('image/')
+                    ? ('image' as const)
+                    : ('file' as const),
+                }));
+                setAttachments((all) => [...all, ...added]);
+              }
             : undefined
         }
         onRemoveAttachment={(id) =>
@@ -80,8 +82,8 @@ const StatefulComposer = ({
       />
       {posted.length > 0 && (
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, opacity: 0.7 }}>
-          {posted.map((entry) => (
-            <li key={entry}>{entry}</li>
+          {posted.map((entry, index) => (
+            <li key={index}>{entry}</li>
           ))}
         </ul>
       )}
@@ -97,7 +99,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The box at the foot of the activity feed for posting a comment or an ask. Stateless and fully controlled — the draft, the mode and the submitting flag belong to the caller, which supplies `textareaRef` and `onAction` from the `useMarkdownEditor` hook (as these stories do). The mode switch is a radio group, so arrow keys move and select. Submitting is blocked while the draft is blank, by the button and by ⌘↵ alike. Pass `onAttach` to offer the attach button.',
+          'The box at the foot of the activity feed for posting a comment or an ask. Stateless and fully controlled — the draft, the mode and the submitting flag belong to the caller, which supplies `textareaRef` and `onAction` from the `useMarkdownEditor` hook (as these stories do). The mode switch is a radio group, so arrow keys move and select. Submitting is blocked while the draft is blank, by the button and by ⌘↵ alike. Pass `onAttach` to offer the attach button. Pass `shortcutHint` (e.g. `⌘↵` or `Ctrl+↵`) to show the send shortcut.',
       },
     },
   },

@@ -34,8 +34,9 @@ export function FileChip({
     </RefLabel>
   );
 
+  const uploading = uploadFraction !== undefined;
   const ratio =
-    uploadFraction !== undefined && Number.isFinite(uploadFraction)
+    uploading && Number.isFinite(uploadFraction)
       ? Math.min(1, Math.max(0, uploadFraction))
       : undefined;
   const percent = ratio === undefined ? '' : `${Math.round(ratio * 100)}%`;
@@ -45,7 +46,7 @@ export function FileChip({
       className={cn(
         styles.chip,
         onOpen && styles.clickable,
-        ratio !== undefined && styles.uploading,
+        uploading && styles.uploading,
         stacked && styles.stacked,
       )}
     >
