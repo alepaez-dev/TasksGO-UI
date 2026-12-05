@@ -604,7 +604,7 @@
     <div class="title">
       <h2><span class="status-dot dot-ok"></span> ActivityComposer</h2>
       <div class="badges">
-        <label for="c-0-components-activitycomposer-props" class="badge ok as-toggle">13 prop types</label>
+        <label for="c-0-components-activitycomposer-props" class="badge ok as-toggle">14 prop types</label>
         <label for="c-0-components-activitycomposer-info" class="badge info as-toggle">1 info</label>
         <label for="c-0-components-activitycomposer-stories" class="badge ok as-toggle">6 stories</label>
         
@@ -638,7 +638,7 @@
           <div class="note ok">
             <div class="row">
               <span class="ex-name">Prop types <small>(react-docgen)</small></span>
-              <span class="badge ok">13 prop types</span>
+              <span class="badge ok">14 prop types</span>
             </div>
             <pre><code>Component: src/components/ActivityComposer/ActivityComposer.tsx::ActivityComposer</code></pre>
             <pre><code>Props:</code></pre>
@@ -661,6 +661,8 @@ onRemoveAttachment?: (id: string) =&gt; void
 onSubmit: () =&gt; void
 
 placeholder?: string
+
+shortcutHint?: string
 
 submitting?: boolean = false
 
@@ -3325,7 +3327,7 @@ interface CommentCardStoryArgs {
   query?: string;
   mentions?: readonly string[];
   attachments?: readonly ActivityAttachment[];
-  onOpenAttachment?: (index: number) =&gt; void;
+  onOpenAttachment?: (id: string) =&gt; void;
   replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
@@ -14064,7 +14066,7 @@ interface CommentCardStoryArgs {
   query?: string;
   mentions?: readonly string[];
   attachments?: readonly ActivityAttachment[];
-  onOpenAttachment?: (index: number) =&gt; void;
+  onOpenAttachment?: (id: string) =&gt; void;
   replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
