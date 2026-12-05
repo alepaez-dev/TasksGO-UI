@@ -69,6 +69,23 @@ function StagedHarness({
   );
 }
 
+function DraftHarness() {
+  const [value, setValue] = useState('a draft');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  return (
+    <ActivityComposer
+      actor={JORDAN}
+      mode="comment"
+      value={value}
+      textareaRef={textareaRef}
+      onSubmit={() => setValue('')}
+      onModeChange={vi.fn()}
+      onChange={setValue}
+      onAction={vi.fn()}
+    />
+  );
+}
+
 describe('ActivityComposer', () => {
   it('offers the two things you can post as a single choice', () => {
     setup();
@@ -127,6 +144,14 @@ describe('ActivityComposer', () => {
     await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
     await userEvent.keyboard('{Control>}{Enter}{/Control}');
     expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns focus to the draft after posting from the button', async () => {
+    render(<DraftHarness />);
+    screen.getByRole('button', { name: 'Comment' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
   it('refuses to post an empty draft from either route', async () => {

@@ -76,8 +76,15 @@ const StatefulComposer = ({
         }
         submitting={submitting}
         onSubmit={() => {
-          setPosted((all) => [...all, `${mode}: ${value}`]);
+          const files = attachments
+            .map((attachment) => attachment.name)
+            .join(', ');
+          setPosted((all) => [
+            ...all,
+            files ? `${mode}: ${value} (${files})` : `${mode}: ${value}`,
+          ]);
           setValue('');
+          setAttachments([]);
         }}
       />
       {posted.length > 0 && (

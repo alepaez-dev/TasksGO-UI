@@ -260,7 +260,10 @@ export const ActivityComposer = forwardRef<
                 variant="primary"
                 className={cn(mode === 'ask' && styles.submitAsk)}
                 disabled={!canSubmit}
-                onClick={onSubmit}
+                onClick={() => {
+                  onSubmit();
+                  textareaRef.current?.focus();
+                }}
               >
                 {MODE_LABEL[mode]}
               </Button>
