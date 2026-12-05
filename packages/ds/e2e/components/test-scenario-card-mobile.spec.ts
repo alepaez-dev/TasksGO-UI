@@ -101,7 +101,7 @@ test.describe('TestScenarioCard — stacked layout', () => {
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(columns).toBe(2);
 
-    const remove = page.locator('[class*="_evidenceRemove_"]').first();
+    const remove = page.getByRole('button', { name: /^Remove / }).first();
     const box = await remove.boundingBox();
     if (box === null) throw new Error('no evidence remove control');
     expect(box.width).toBeGreaterThanOrEqual(44);
