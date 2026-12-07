@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { CommentCard, type CommentCardReply } from './CommentCard';
-import type { ActivityActor, ActivityReaction } from '../../utils/activity';
+import type {
+  ActivityActor,
+  ActivityAttachment,
+  ActivityReaction,
+} from '../../utils/activity';
 import { ALEX, JORDAN, MIKE, reply } from '../../utils/activity/testFixtures';
 
 const reactions: readonly ActivityReaction[] = [
@@ -24,6 +28,8 @@ interface CommentCardStoryArgs {
   timestamp: ReactNode;
   query?: string;
   mentions?: readonly string[];
+  attachments?: readonly ActivityAttachment[];
+  onOpenAttachment?: (id: string) => void;
   replies?: readonly CommentCardReply[];
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
@@ -80,6 +86,20 @@ export const Default: Story = {
     onReply: () => {},
     onAddReaction: () => {},
     onMore: () => {},
+  },
+};
+
+export const WithAttachments: Story = {
+  decorators: [inFeed],
+  args: {
+    reactions,
+    onReply: () => {},
+    onOpenAttachment: () => {},
+    attachments: [
+      { id: 'a1', name: 'cache-hit-ratio-grafana.png', kind: 'image' },
+      { id: 'a2', name: 'gateway-topology.png', kind: 'image' },
+      { id: 'a3', name: 'SNS-invalidation-RFC.pdf', kind: 'file' },
+    ],
   },
 };
 
