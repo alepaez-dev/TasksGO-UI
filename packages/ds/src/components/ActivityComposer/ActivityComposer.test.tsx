@@ -39,11 +39,11 @@ function setup(props: Partial<ActivityComposerProps> = {}) {
 function StagedHarness({
   initial,
   withAttach = true,
-  removeLater = false,
+  removal = 'now',
 }: {
   initial: readonly { id: string; name: string; kind: 'image' | 'file' }[];
   withAttach?: boolean;
-  removeLater?: boolean;
+  removal?: 'now' | 'later' | 'refused';
 }) {
   const [attachments, setAttachments] = useState(initial);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -62,8 +62,8 @@ function StagedHarness({
       onRemoveAttachment={(id) => {
         const remove = () =>
           setAttachments((prev) => prev.filter((entry) => entry.id !== id));
-        if (removeLater) setTimeout(remove, 50);
-        else remove();
+        if (removal === 'later') setTimeout(remove, 50);
+        else if (removal === 'now') remove();
       }}
     />
   );
@@ -256,7 +256,7 @@ describe('ActivityComposer', () => {
   it('keeps focus on the next chip when the first is removed later', async () => {
     render(
       <StagedHarness
-        removeLater
+        removal="later"
         initial={[
           { id: 'a1', name: 'a.png', kind: 'image' },
           { id: 'a2', name: 'b.log', kind: 'file' },
@@ -275,7 +275,7 @@ describe('ActivityComposer', () => {
   it('falls back to the attach button when the only chip is removed later', async () => {
     render(
       <StagedHarness
-        removeLater
+        removal="later"
         initial={[{ id: 'a1', name: 'only.png', kind: 'image' }]}
       />,
     );
@@ -288,6 +288,41 @@ describe('ActivityComposer', () => {
       ).not.toBeInTheDocument(),
     );
     expect(screen.getByRole('button', { name: /attach/i })).toHaveFocus();
+  });
+
+  it('leaves focus on the chip when its removal is refused', async () => {
+    render(
+      <StagedHarness
+        removal="refused"
+        initial={[
+          { id: 'a1', name: 'a.png', kind: 'image' },
+          { id: 'a2', name: 'b.log', kind: 'file' },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Remove b.log' }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('button', { name: 'Remove b.log' })).toHaveFocus();
+  });
+
+  it('does not pull focus back once the user has moved on', async () => {
+    render(
+      <StagedHarness
+        removal="later"
+        initial={[
+          { id: 'a1', name: 'a.png', kind: 'image' },
+          { id: 'a2', name: 'b.log', kind: 'file' },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Remove a.png' }));
+    await userEvent.click(screen.getByRole('textbox'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Remove a.png' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
   it('shows the send shortcut the caller passes', () => {

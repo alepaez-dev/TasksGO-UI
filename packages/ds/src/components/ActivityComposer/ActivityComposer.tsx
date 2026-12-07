@@ -111,11 +111,27 @@ export const ActivityComposer = forwardRef<
         attachmentsRef.current?.querySelectorAll<HTMLButtonElement>(
           '[data-file-chip-remove]',
         );
+      const clicked = buttons?.[index];
       const neighbor = buttons?.[index - 1] ?? buttons?.[index + 1];
-      onRemoveAttachment?.(id);
-      requestAnimationFrame(() => {
+      const scope = attachmentsRef.current?.parentElement;
+      const repairFocus = (): void => {
+        if (document.activeElement !== document.body) return;
         if (neighbor?.isConnected) neighbor.focus();
         else (attachRef.current ?? textareaRef.current)?.focus();
+      };
+      onRemoveAttachment?.(id);
+      requestAnimationFrame(() => {
+        if (!clicked?.isConnected) {
+          repairFocus();
+          return;
+        }
+        if (!scope) return;
+        const observer = new MutationObserver(() => {
+          if (clicked.isConnected) return;
+          observer.disconnect();
+          repairFocus();
+        });
+        observer.observe(scope, { childList: true, subtree: true });
       });
     };
 
