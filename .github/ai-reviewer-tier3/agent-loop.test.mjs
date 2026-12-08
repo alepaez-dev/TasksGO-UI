@@ -1819,6 +1819,21 @@ test('a concern dismissed as covered that shares an origin with a finding is bou
   assert.equal(out.rootCauses[0].members.length, 3);
 });
 
+test('a refused hand-wave re-ask accepts the submission with its rootCauses logged and settled like any other accept', async () => {
+  const { client } = scriptedClient([
+    { content: [{ type: 'thinking', thinking: 'that one is harmless so I am leaving it out.' }, { type: 'tool_use', id: 'tu_1', name: 'submit_findings', input: { ...base, findings: rcFound } }], usage: u },
+    refusalMsg('reasoning_extraction'),
+  ]);
+  const lines = [];
+  const out = await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root: rcRoot, log: (l) => lines.push(l) });
+  assert.deepEqual(out.hedgeGateRefused, { category: 'reasoning_extraction', handWaves: 1 });
+  assert.equal(out.rootCauses.length, 1);
+  assert.equal(out.rootCauses[0].title, rcCluster.title);
+  const joined = lines.join('\n');
+  assert.match(joined, /rootCauses · submitted 1 · kept 1/, 'the accepted submission reports its clusters');
+  assert.match(joined, /scan · 2 entr/);
+});
+
 test('every scan entry is logged with its status and both citations', async () => {
   const client = stubClient([sub('tu_1', { ...base, findings: rcFound })]);
   const lines = [];

@@ -511,6 +511,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
             `accepting the submission it was asked to revisit, with ${hedgeReask.hedges.length} hand-wave(s) left ungated.`,
         );
         if (logLevel !== 'quiet') for (const h of hedgeReask.hedges) log(`  hand-wave (ungated) · "${h}"`);
+        hedgeReask.acceptRootCauses();
         acceptSubmission(hedgeReask.input);
         if (logLevel !== 'quiet') log(`round ${rounds}/${config.maxRounds} · submit_findings → ${findings.length} finding(s) · spent $${governor.spentUsd().toFixed(2)}`);
         logFindings();
@@ -603,6 +604,13 @@ export async function runReviewAgent({ client, config, system, userMessage, root
           log(`      scan entry · [${e?.status ?? '?'}] "${e?.title ?? '?'}" → fails ${e?.failsAt ?? '?'} · origin ${e?.originatesAt ?? '?'}${moved}`);
         }
       };
+      const acceptRootCauses = () => {
+        if (Array.isArray(submittedRootCauses)) {
+          rootCauses = keptRootCauses;
+          if (rootCausesRejected) bankedRootCauses = null;
+        }
+        logRootCauses();
+      };
       const bankSubmission = () => {
         if (Array.isArray(submittedFindings) && submittedFindings.length) bankedFindings = submittedFindings;
         if (keptRootCauses.length) bankedRootCauses = keptRootCauses;
@@ -668,7 +676,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
       }
       if (needsHedgeGate) {
         hedgeRejected = true;
-        hedgeReask = { input: submit.input, hedges };
+        hedgeReask = { input: submit.input, hedges, acceptRootCauses };
         hedgeBaseline = submit.input;
         bankSubmission();
         if (logLevel !== 'quiet') {
@@ -748,11 +756,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
         });
         continue;
       }
-      if (Array.isArray(submittedRootCauses)) {
-        rootCauses = keptRootCauses;
-        if (rootCausesRejected) bankedRootCauses = null;
-      }
-      logRootCauses();
+      acceptRootCauses();
       acceptSubmission(submit.input);
       if (logLevel !== 'quiet') {
         log(`round ${rounds}/${config.maxRounds} · submit_findings → ${findings.length} finding(s) · spent $${governor.spentUsd().toFixed(2)}`);
