@@ -1,0 +1,13 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.card {
+  margin: 0;
+  padding: var(--ds-space-scale-xs);
+  list-style: none;
+  background-color: var(--ds-color-surface-primary);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-lg);
+}

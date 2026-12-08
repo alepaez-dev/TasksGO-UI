@@ -164,6 +164,9 @@ export const spacing = {
     closeButtonInsetRight: '3px',
     width: '480px',
   },
+  ticketGroup: {
+    padding: '4px',
+  },
   sidePanel: {
     width: 'clamp(760px, 64vw, 1060px)',
     viewportGap: '48px',
@@ -211,6 +214,12 @@ export const spacing = {
     priority: '80px',
     ticketId: '100px',
     date: '80px',
+    ticketSelect: '18px',
+    ticketStatus: '22px',
+    ticketPriority: '108px',
+    ticketEngineer: '160px',
+    ticketReporter: '136px',
+    ticketActions: '28px',
   },
 } as const;
 

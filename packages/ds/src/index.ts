@@ -141,6 +141,15 @@ export {
   type TaskRowRef,
   type TaskRowDate,
 } from './components/TaskRow';
+export {
+  TicketRow,
+  TicketRowHeader,
+  type TicketRowProps,
+  type TicketRowHeaderProps,
+  type TicketPerson,
+  type TicketQa,
+} from './components/TicketRow';
+export { TicketGroup, type TicketGroupProps } from './components/TicketGroup';
 export { Sidebar, type SidebarProps } from './components/Sidebar';
 export {
   BottomTabBar,

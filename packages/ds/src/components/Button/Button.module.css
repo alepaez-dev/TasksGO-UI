@@ -51,6 +51,21 @@
   background-color: var(--ds-color-button-ghost-hover-bg);
 }
 
+.quiet {
+  background-color: transparent;
+  color: var(--ds-color-button-quiet-text);
+  border-color: transparent;
+}
+
+.button.quiet {
+  padding-inline: 0;
+  border-inline-width: 0;
+}
+
+.quiet:hover:not(:disabled) {
+  color: var(--ds-color-button-quiet-hover-text);
+}
+
 .sm {
   padding: var(--ds-space-button-sm-padding-y)
     var(--ds-space-button-sm-padding-x);

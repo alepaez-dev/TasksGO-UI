@@ -1,0 +1,22 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.narrow {
+  width: 640px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-scale-md);
+}
+
+.empty {
+  margin: 0;
+  font-family: var(--ds-text-nav-label-sm-font-family);
+  font-size: var(--ds-text-nav-label-sm-font-size);
+  line-height: var(--ds-text-nav-label-sm-line-height);
+  color: var(--ds-color-text-secondary);
+}

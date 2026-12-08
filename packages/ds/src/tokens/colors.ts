@@ -127,6 +127,7 @@ export const colors = {
     profileBackground: surface.muted,
     profileText: text.primary,
     profileBorder: border.default,
+    emptyBorder: '#888888',
   },
   avatarTone: {
     profile: {
@@ -177,6 +178,8 @@ export const colors = {
     secondaryHoverBg: surface.hover,
     ghostText: text.primary,
     ghostHoverBg: surface.hover,
+    quietText: text.secondary,
+    quietHoverText: text.primary,
     aiBg: '#faf5ff',
     aiText: '#9333ea',
     aiBorder: '#f3e8ff',
@@ -252,6 +255,17 @@ export const colors = {
 
   tabs: {
     activeBorder: status.info,
+  },
+
+  ticketRow: {
+    activeBackground: 'rgba(79, 111, 143, 0.1)',
+    onHighlight: {
+      critical: '#d22424',
+      high: '#af5109',
+      medium: '#715dbc',
+      low: '#6c6c6c',
+      doneTitle: '#666c7a',
+    },
   },
 
   statusIcon: {
