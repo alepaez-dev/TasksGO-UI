@@ -1,0 +1,1 @@
+import{r as s}from"./iframe-BOS65ZyL.js";function l(u,t){return s.useCallback(n=>{u.current=n;const c=typeof t=="function"?t(n):void 0;return t&&typeof t!="function"&&Object.assign(t,{current:n}),()=>{u.current=null,typeof c=="function"?c():typeof t=="function"?t(null):t&&Object.assign(t,{current:null})}},[u,t])}export{l as u};

@@ -1,0 +1,36 @@
+import{j as e}from"./jsx-runtime-u17CrQMm.js";import{r as g}from"./iframe-BOS65ZyL.js";import{c as s}from"./cn-2dOUpm6k.js";import{S as P}from"./StatusIcon-BH1FuygF.js";import{T as I}from"./TicketId-Os243d7w.js";import{I as E}from"./Icon-DALzk_l2.js";import{P as O}from"./ProgressBar-D1g206jN.js";import{P as Y}from"./PriorityLabel-D3LqdsE3.js";import{A as u}from"./Avatar-DP1e4XTG.js";const be={avatarTone:{profile:{sage:"#7D9B84",steel:"#6C89A8",plum:"#887DA9"}}},A="_item_19b88_1",C="_active_19b88_6",L="_grid_19b88_16",z="_row_19b88_31",S="_status_19b88_48",F="_main_19b88_55",H="_priority_19b88_60",V="_engineer_19b88_65",B="_reporter_19b88_70",D="_title_19b88_75",Q="_meta_19b88_100",U="_id_19b88_116",$="_extras_19b88_120",G="_metaItem_19b88_129",J="_metaText_19b88_138",K="_failed_19b88_144",M="_by_19b88_148",W="_person_19b88_155",X="_avatar_19b88_161",Z="_name_19b88_165",ee="_muted_19b88_177",ae="_you_19b88_182",ne="_done_19b88_193",se="_headerRoot_19b88_204",te="_captions_19b88_209",re="_srOnly_19b88_220",a={item:A,active:C,grid:L,row:z,status:S,main:F,priority:H,engineer:V,reporter:B,title:D,meta:Q,id:U,extras:$,metaItem:G,metaText:J,failed:K,by:M,person:W,avatar:X,name:Z,muted:ee,you:ae,done:ne,headerRoot:se,captions:te,srOnly:re},ie='button, a[href], input, select, textarea, [role="button"], [role="checkbox"]',h=g.forwardRef(({ticketId:o,title:l,status:i,statusLabel:f,priority:j,engineer:t,reporter:r,onOpen:p,active:_=!1,prCount:m=0,qa:n,className:N,...T},k)=>{const w=i==="done",y=m>0,R=y||n!==void 0;function q(c){const b=c.currentTarget,x=c.target instanceof Element?c.target.closest(ie):null;if(x&&b.contains(x))return;const d=window.getSelection();d&&!d.isCollapsed&&b.contains(d.anchorNode)||p()}return e.jsx("li",{ref:k,className:s(a.item,_&&a.active,w&&a.done,N),...T,children:e.jsxs("div",{role:"presentation",className:s(a.grid,a.row),onClick:q,children:[e.jsx("span",{className:a.status,children:e.jsx(P,{status:i,label:f})}),e.jsxs("div",{className:a.main,children:[e.jsx("button",{type:"button",className:a.title,"aria-current":_?"true":void 0,onClick:p,children:l}),e.jsxs("div",{className:a.meta,children:[e.jsx(I,{className:a.id,children:o}),e.jsxs("span",{className:a.by,children:["by ",r.name]}),R&&e.jsxs("span",{className:a.extras,children:[y&&e.jsxs("span",{className:a.metaItem,children:[e.jsx(E,{name:"call_merge",size:"xs"}),e.jsx("span",{className:a.metaText,children:m===1?"1 PR":`${m} PRs`})]}),n&&e.jsxs("span",{className:a.metaItem,children:[e.jsx(O,{value:n.passed,max:n.total,tone:"warning","aria-label":"QA progress","aria-hidden":"true"}),e.jsxs("span",{className:a.metaText,children:[e.jsxs("span",{children:["QA ",n.passed,"/",n.total]}),n.failed>0&&e.jsxs(e.Fragment,{children:[" ",e.jsxs("span",{className:a.failed,children:["· ",n.failed," failed"]})]})]})]})]})]})]}),e.jsxs("span",{className:a.priority,children:[e.jsx("span",{className:a.srOnly,children:"Priority: "}),e.jsx(Y,{priority:j,appearance:"icon-text"})]}),e.jsx("span",{className:s(a.person,a.engineer),children:t?e.jsxs(e.Fragment,{children:[e.jsx(u,{variant:"profile",size:"sm",initial:t.initial,tint:t.tint,"aria-label":t.name,"aria-hidden":"true",className:a.avatar}),e.jsx("span",{className:a.srOnly,children:"Engineer: "}),e.jsx("span",{className:a.name,children:t.name}),t.isYou&&e.jsx("span",{className:a.you,children:"You"})]}):e.jsxs(e.Fragment,{children:[e.jsx(u,{variant:"empty",size:"sm","aria-label":"Unassigned","aria-hidden":"true",className:a.avatar}),e.jsx("span",{className:a.srOnly,children:"Engineer: "}),e.jsx("span",{className:s(a.name,a.muted),children:"Unassigned"})]})}),e.jsxs("span",{className:s(a.person,a.reporter),children:[e.jsx(u,{variant:"profile",size:"sm",initial:r.initial,"aria-label":r.name,"aria-hidden":"true",className:a.avatar}),e.jsx("span",{className:a.srOnly,children:"Reporter: "}),e.jsx("span",{className:s(a.name,a.muted),children:r.name}),r.isYou&&e.jsx("span",{className:a.you,children:"You"})]})]})})});h.displayName="TicketRow";h.__docgenInfo={description:"",methods:[],displayName:"TicketRow",props:{ticketId:{required:!0,tsType:{name:"string"},description:""},title:{required:!0,tsType:{name:"string"},description:""},status:{required:!0,tsType:{name:"union",raw:`| 'backlog'
+| 'todo'
+| 'in-progress'
+| 'in-review'
+| 'ready-for-qa'
+| 'in-qa'
+| 'blocked'
+| 'done'`,elements:[{name:"literal",value:"'backlog'"},{name:"literal",value:"'todo'"},{name:"literal",value:"'in-progress'"},{name:"literal",value:"'in-review'"},{name:"literal",value:"'ready-for-qa'"},{name:"literal",value:"'in-qa'"},{name:"literal",value:"'blocked'"},{name:"literal",value:"'done'"}]},description:""},statusLabel:{required:!0,tsType:{name:"string"},description:""},priority:{required:!0,tsType:{name:"PriorityLabelProps['priority']",raw:"PriorityLabelProps['priority']"},description:""},engineer:{required:!0,tsType:{name:"union",raw:"TicketPerson | null",elements:[{name:"Readonly",elements:[{name:"signature",type:"object",raw:`{
+  name: string;
+  initial: string;
+  tint?: string;
+  isYou?: boolean;
+}`,signature:{properties:[{key:"name",value:{name:"string",required:!0}},{key:"initial",value:{name:"string",required:!0}},{key:"tint",value:{name:"string",required:!1}},{key:"isYou",value:{name:"boolean",required:!1}}]}}],raw:`Readonly<{
+  name: string;
+  initial: string;
+  tint?: string;
+  isYou?: boolean;
+}>`},{name:"null"}]},description:""},reporter:{required:!0,tsType:{name:"Omit",elements:[{name:"Readonly",elements:[{name:"signature",type:"object",raw:`{
+  name: string;
+  initial: string;
+  tint?: string;
+  isYou?: boolean;
+}`,signature:{properties:[{key:"name",value:{name:"string",required:!0}},{key:"initial",value:{name:"string",required:!0}},{key:"tint",value:{name:"string",required:!1}},{key:"isYou",value:{name:"boolean",required:!1}}]}}],raw:`Readonly<{
+  name: string;
+  initial: string;
+  tint?: string;
+  isYou?: boolean;
+}>`},{name:"literal",value:"'tint'"}],raw:"Omit<TicketPerson, 'tint'>"},description:""},onOpen:{required:!0,tsType:{name:"signature",type:"function",raw:"() => void",signature:{arguments:[],return:{name:"void"}}},description:""},active:{required:!1,tsType:{name:"boolean"},description:"",defaultValue:{value:"false",computed:!1}},prCount:{required:!1,tsType:{name:"number"},description:"",defaultValue:{value:"0",computed:!1}},qa:{required:!1,tsType:{name:"Readonly",elements:[{name:"signature",type:"object",raw:`{
+  passed: number;
+  total: number;
+  failed: number;
+}`,signature:{properties:[{key:"passed",value:{name:"number",required:!0}},{key:"total",value:{name:"number",required:!0}},{key:"failed",value:{name:"number",required:!0}}]}}],raw:`Readonly<{
+  passed: number;
+  total: number;
+  failed: number;
+}>`},description:""}},composes:["Omit"]};const v=g.forwardRef(({className:o,...l},i)=>e.jsx("div",{ref:i,className:s(a.headerRoot,o),...l,children:e.jsxs("div",{className:s(a.grid,a.captions),"aria-hidden":"true",children:[e.jsx("span",{className:a.main,children:"Ticket"}),e.jsx("span",{className:a.priority,children:"Priority"}),e.jsx("span",{className:a.engineer,children:"Engineer"}),e.jsx("span",{className:a.reporter,children:"Reporter"})]})}));v.displayName="TicketRowHeader";v.__docgenInfo={description:"",methods:[],displayName:"TicketRowHeader"};export{h as T,v as a,be as c};
