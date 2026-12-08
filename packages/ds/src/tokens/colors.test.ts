@@ -52,6 +52,61 @@ describe('avatarTone palette', () => {
   });
 });
 
+function blend(rgba: string, over: string): string {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)?.map(Number) ?? [];
+  const base = over.replace('#', '');
+  return `#${[r, g, b]
+    .map((c, i) => {
+      const below = parseInt(base.slice(i * 2, i * 2 + 2), 16);
+      return Math.round(c * a + below * (1 - a))
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+}
+
+describe('ticket row text on highlight', () => {
+  const openRow = blend(
+    colors.ticketRow.activeBackground,
+    colors.surface.primary,
+  );
+
+  it.each(['critical', 'high', 'medium', 'low', 'doneTitle'] as const)(
+    '%s keeps 4.5:1 on the open-row tint and the hover gray',
+    (name) => {
+      const text = colors.ticketRow.onHighlight[name];
+      expect(contrast(text, openRow)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      expect(contrast(text, colors.surface.secondary)).toBeGreaterThanOrEqual(
+        AA_NORMAL_TEXT,
+      );
+    },
+  );
+});
+
+describe('avatar empty border', () => {
+  it('keeps 3:1 against every surface it sits on', () => {
+    for (const surface of [
+      colors.surface.primary,
+      colors.surface.secondary,
+      colors.surface.hover,
+    ]) {
+      expect(
+        contrast(colors.avatar.emptyBorder, surface),
+      ).toBeGreaterThanOrEqual(NON_TEXT_MIN);
+    }
+  });
+});
+
+describe('button quiet text', () => {
+  it('keeps 4.5:1 on white and on the page gray', () => {
+    for (const surface of [colors.surface.primary, colors.surface.secondary]) {
+      expect(contrast(colors.button.quietText, surface)).toBeGreaterThanOrEqual(
+        AA_NORMAL_TEXT,
+      );
+    }
+  });
+});
+
 describe('statusIcon palette', () => {
   const surfaces = [
     colors.surface.primary,

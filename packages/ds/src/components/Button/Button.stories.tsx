@@ -13,7 +13,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'ghost', 'ai'],
+      options: ['primary', 'secondary', 'ghost', 'quiet', 'ai'],
     },
     size: {
       control: 'select',
@@ -73,6 +73,9 @@ export const MobileAllVariants: Story = {
       <Button size="md" variant="ghost">
         Ghost
       </Button>
+      <Button size="md" variant="quiet">
+        Quiet
+      </Button>
       <Button size="md" variant="ai">
         AI
       </Button>
@@ -83,6 +86,11 @@ export const MobileAllVariants: Story = {
 export const Ghost: Story = {
   parameters: { viewport: { options: desktopViewports } },
   args: { variant: 'ghost' },
+};
+
+export const Quiet: Story = {
+  parameters: { viewport: { options: desktopViewports } },
+  args: { variant: 'quiet' },
 };
 
 export const AI: Story = {

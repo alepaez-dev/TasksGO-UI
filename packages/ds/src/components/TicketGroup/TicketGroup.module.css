@@ -1,0 +1,48 @@
+.group {
+  container-type: inline-size;
+  padding: var(--ds-space-ticket-group-padding);
+  background-color: var(--ds-color-surface-primary);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-scale-sm);
+  padding: var(--ds-space-scale-sm) var(--ds-space-scale-md)
+    var(--ds-space-scale-xs);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--ds-text-header-title-font-family);
+  font-size: var(--ds-text-header-title-font-size);
+  font-weight: var(--ds-text-header-title-font-weight);
+  line-height: var(--ds-text-header-title-line-height);
+  letter-spacing: var(--ds-text-header-title-letter-spacing);
+  color: var(--ds-color-text-primary);
+}
+
+.action {
+  margin-left: auto;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inset {
+  padding-block: var(--ds-space-scale-xs);
+  padding-inline-start: calc(
+    var(--ds-space-scale-md) * 3 + var(--ds-column-ticket-select) +
+      var(--ds-column-ticket-status)
+  );
+}
