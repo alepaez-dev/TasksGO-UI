@@ -10,7 +10,9 @@ import {
   TimelineDivider,
   TimelineEvent,
   TimelineGroup,
+  answerOf,
   countActions,
+  groupLeadingAt,
   type ActivityComposerProps,
   type ActivityEvent,
   type ActivityItem,
@@ -89,7 +91,9 @@ export function ActivityPanel({
       key={event.id}
       icon={event.icon}
       variant={variant}
-      timestamp={formatTimeAgo(event.at, now)}
+      timestamp={
+        variant === 'nested' ? undefined : formatTimeAgo(event.at, now)
+      }
       muted={event.actor.kind === 'system'}
       ref={refFor(event.id)}
       {...pinPropsFor(event.id)}
@@ -132,6 +136,7 @@ export function ActivityPanel({
         actor: entry.actor,
         body: entry.body,
         timestamp: formatTimeAgo(entry.at, now),
+        accepted: entry.accepted,
       })),
       attachments: item.attachments,
       onToggleReaction: (emoji: string) =>
@@ -145,7 +150,7 @@ export function ActivityPanel({
       <CommentCard
         key={item.id}
         kind="ask"
-        answeredBy={item.answeredBy}
+        answeredBy={answerOf(item)?.actor}
         {...shared}
         ref={refFor(item.id)}
         {...pinPropsFor(item.id)}
@@ -275,7 +280,8 @@ export function ActivityPanel({
                       <HighlightedText
                         text={node.fields.join(', ')}
                         query={activity.query}
-                      />
+                      />{' '}
+                      · {formatTimeAgo(groupLeadingAt(node), now)}
                     </>
                   }
                   matchLabel={label ?? undefined}

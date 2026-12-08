@@ -1,13 +1,19 @@
 .divider {
   display: flex;
   align-items: center;
-  padding: var(--ds-space-timeline-divider-padding-y) 0
-    var(--ds-space-timeline-divider-padding-y)
-    calc(
-      var(--ds-space-timeline-event-gutter) +
-        var(--ds-space-timeline-event-content-indent)
-    );
+  padding: var(--ds-space-timeline-divider-padding-y) 0;
   list-style: none;
+}
+
+.insetSpine {
+  padding-left: calc(
+    var(--ds-space-timeline-event-gutter) +
+      var(--ds-space-timeline-event-content-indent)
+  );
+}
+
+.insetNone {
+  padding-left: 0;
 }
 
 .label {

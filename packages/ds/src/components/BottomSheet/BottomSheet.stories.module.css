@@ -75,3 +75,55 @@
   width: 100%;
   flex-shrink: 0;
 }
+
+.longList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.longRow {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font-family: var(--ds-font-family-sans);
+  font-size: 14px;
+  color: var(--ds-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-color-border-default);
+}
+
+.footerInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-secondary);
+  font-family: var(--ds-font-family-sans);
+  font-size: 14px;
+}
+
+.footerSend {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-text-primary);
+  color: var(--ds-color-surface-primary);
+  font-family: var(--ds-font-family-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

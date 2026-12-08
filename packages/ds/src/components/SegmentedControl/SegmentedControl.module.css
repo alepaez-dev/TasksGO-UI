@@ -122,6 +122,7 @@
 }
 
 .chip {
+  gap: var(--ds-space-segmented-control-chip-count-gap);
   flex-shrink: 0;
   height: var(--ds-space-segmented-control-chip-segment-height);
   padding: 0 var(--ds-space-segmented-control-chip-segment-padding-x);

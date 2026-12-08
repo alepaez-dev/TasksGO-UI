@@ -1,0 +1,318 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-activity-thread-gap);
+  padding: 0 var(--ds-space-activity-thread-padding-x)
+    var(--ds-space-activity-thread-reply-padding-y);
+  border-bottom: 1px solid var(--ds-color-border-default);
+  font-family: var(--ds-font-family-sans);
+}
+
+.title {
+  font-size: var(--ds-text-body-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.subtitle {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-text-activity-thread-subtitle-font-size);
+  color: var(--ds-color-text-secondary);
+}
+
+.body {
+  padding: var(--ds-space-activity-thread-reply-padding-y)
+    var(--ds-space-activity-thread-padding-x);
+  font-family: var(--ds-font-family-sans);
+}
+
+.root {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-activity-thread-gap);
+}
+
+.rootMain {
+  min-width: 0;
+}
+
+.rootName {
+  display: block;
+  font-size: var(--ds-text-body-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.answered,
+.openState {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-activity-thread-gap);
+  margin: var(--ds-space-activity-thread-gap) 0 0;
+  padding: var(--ds-space-activity-thread-banner-padding-y)
+    var(--ds-space-activity-thread-banner-padding-x);
+  border-radius: var(--ds-radius-md);
+  font-size: var(--ds-text-activity-panel-control-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.answered {
+  background: var(--ds-color-badge-success-background);
+  color: var(--ds-color-status-success);
+}
+
+.openState {
+  background: var(--ds-color-activity-thread-open-background);
+  color: var(--ds-color-activity-thread-open-text);
+}
+
+.reopen {
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+}
+
+.reopen:hover {
+  color: var(--ds-color-text-primary);
+  text-decoration: underline;
+}
+
+.reopen:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+  border-radius: var(--ds-radius-sm);
+}
+
+.count {
+  margin: var(--ds-space-activity-thread-count-padding-top) 0 0;
+  padding-top: var(--ds-space-activity-thread-count-padding-top);
+  border-top: 1px solid var(--ds-color-border-default);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-text-activity-thread-count-font-size);
+  font-weight: var(--ds-font-weight-bold);
+  letter-spacing: var(--ds-text-activity-thread-count-letter-spacing);
+  text-transform: uppercase;
+  color: var(--ds-color-text-secondary);
+}
+
+.replies {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply {
+  display: grid;
+  grid-template-columns:
+    var(--ds-space-activity-thread-reply-avatar-size)
+    minmax(0, 1fr);
+  gap: var(--ds-space-activity-thread-reply-gap);
+  padding: var(--ds-space-activity-thread-reply-padding-y) 0;
+}
+
+.replyMain {
+  min-width: 0;
+}
+
+.replyHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-activity-thread-gap);
+}
+
+.replyName {
+  font-size: var(--ds-text-activity-panel-control-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.replyTime {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-text-activity-thread-count-font-size);
+  color: var(--ds-color-text-disabled);
+}
+
+.acceptedChip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  font-family: var(--ds-font-family-mono);
+  letter-spacing: var(--ds-text-activity-thread-count-letter-spacing);
+  text-transform: uppercase;
+  padding: 0 var(--ds-space-scale-xs);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-badge-success-background);
+  font-size: var(--ds-text-activity-thread-count-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-status-success);
+}
+
+.replyBody {
+  font-size: var(--ds-text-activity-panel-control-font-size);
+}
+
+.reply[data-accepted] .replyBody {
+  margin-left: calc(-1 * var(--ds-space-activity-thread-accepted-padding-x));
+  margin-top: var(--ds-space-scale-xs);
+  padding: var(--ds-space-activity-thread-accepted-padding-y)
+    var(--ds-space-activity-thread-accepted-padding-x);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-badge-success-background);
+}
+
+.modes {
+  display: flex;
+  gap: var(--ds-space-activity-thread-gap);
+  padding-top: var(--ds-space-activity-thread-gap);
+  border-top: 1px solid var(--ds-color-border-default);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-scale-xs);
+  flex: 1;
+  min-height: var(--ds-space-activity-thread-mode-height);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-color-surface-primary);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-text-activity-panel-control-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+}
+
+.mode:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.mode[aria-checked='true'] {
+  background: var(--ds-color-text-primary);
+  border-color: var(--ds-color-text-primary);
+  color: var(--ds-color-surface-primary);
+}
+
+.mode[aria-checked='true'][data-answer] {
+  background: var(--ds-color-status-success);
+  border-color: var(--ds-color-status-success);
+}
+
+.drafts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-activity-thread-composer-gap);
+  padding-top: var(--ds-space-activity-thread-gap);
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-activity-thread-composer-gap);
+  padding-top: var(--ds-space-activity-thread-gap);
+}
+
+.fileInput {
+  display: none;
+}
+
+.attach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-space-activity-thread-composer-height);
+  height: var(--ds-space-activity-thread-composer-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  color: var(--ds-color-text-secondary);
+  cursor: pointer;
+}
+
+.attach:hover {
+  background: var(--ds-color-surface-hover);
+  color: var(--ds-color-text-primary);
+}
+
+.attach:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.replyAttachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-activity-thread-composer-gap);
+  margin-top: var(--ds-space-scale-xs);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--ds-space-activity-thread-composer-height);
+  padding: 0 var(--ds-space-activity-thread-composer-padding-x);
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-secondary);
+  font-family: var(--ds-text-activity-thread-composer-font-family);
+  font-size: var(--ds-text-activity-thread-composer-font-size);
+  color: var(--ds-color-text-primary);
+}
+
+@media (pointer: coarse) {
+  .input {
+    font-size: 16px;
+  }
+}
+
+.input::placeholder {
+  color: var(--ds-color-text-secondary);
+}
+
+.input:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: var(--ds-space-activity-thread-composer-height);
+  padding: 0 var(--ds-space-activity-thread-composer-padding-x);
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-text-primary);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-text-activity-panel-control-font-size);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-surface-primary);
+  cursor: pointer;
+}
+
+.send[data-answer] {
+  background: var(--ds-color-status-success);
+}
+
+.send:disabled {
+  background: var(--ds-color-surface-secondary);
+  color: var(--ds-color-text-disabled);
+  cursor: default;
+}
+
+.send:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+}

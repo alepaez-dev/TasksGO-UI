@@ -74,6 +74,10 @@ export const colors = {
     chipSelectedText: surface.primary,
     chipSelectedCount: 'rgba(255, 255, 255, 0.6)',
   },
+  activityThread: {
+    openText: status.high,
+    openBackground: 'rgba(180, 83, 9, 0.07)',
+  },
   timelineEvent: {
     pinHoverBackground: 'rgba(180, 83, 9, 0.06)',
   },

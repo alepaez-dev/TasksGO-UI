@@ -1,4 +1,5 @@
 .avatar {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +29,8 @@
     var(--ds-color-avatar-profile-background)
   );
   color: var(--ds-color-avatar-tint-text, var(--ds-color-avatar-profile-text));
-  border: 1px solid var(--ds-color-avatar-profile-border);
+  border: 1px solid
+    var(--ds-color-avatar-tint, var(--ds-color-avatar-profile-border));
   border-radius: var(--ds-radius-full);
 }
 

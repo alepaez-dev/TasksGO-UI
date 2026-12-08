@@ -30,6 +30,8 @@ export {
 } from './searchItems';
 export { groupItems, GROUP_GAP_MS, type GroupItemsOptions } from './groupItems';
 export { countActions } from './countActions';
+export { groupLeadingAt } from './groupLeadingAt';
+export { answerOf } from './answerOf';
 export { toggleReaction } from './toggleReaction';
 export {
   withDividers,

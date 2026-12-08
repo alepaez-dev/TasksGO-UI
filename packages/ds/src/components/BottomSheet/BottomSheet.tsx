@@ -3,6 +3,7 @@ import {
   useRef,
   type CSSProperties,
   type HTMLAttributes,
+  type ReactNode,
 } from 'react';
 import { OverlayShell } from '../_internal/OverlayShell';
 import { cn } from '../../utils/cn';
@@ -21,6 +22,7 @@ export type BottomSheetProps = BottomSheetLabelProps &
     onClose: () => void;
     duration?: TransitionDuration;
     fullHeight?: boolean;
+    footer?: ReactNode;
     forceMount?: boolean;
     onOpened?: () => void;
     onClosed?: () => void;
@@ -33,6 +35,7 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
       onClose,
       duration = 'slow',
       fullHeight = false,
+      footer,
       forceMount,
       onOpened,
       onClosed,
@@ -98,7 +101,15 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
             {...handlers}
           >
             <div className={styles.handle} aria-hidden="true" />
-            <div className={styles.content}>{children}</div>
+            <div
+              className={cn(
+                styles.content,
+                footer != null && styles.contentWithFooter,
+              )}
+            >
+              {children}
+            </div>
+            {footer != null && <div className={styles.footer}>{footer}</div>}
           </div>
         )}
       </OverlayShell>

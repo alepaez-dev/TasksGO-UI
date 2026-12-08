@@ -142,6 +142,19 @@ describe('TimelineEvent', () => {
     expect(separators[0]).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('drops the timestamp and its separator when the group header carries it', () => {
+    render(
+      <ul>
+        <TimelineEvent variant="nested" icon="schedule">
+          changed status
+        </TimelineEvent>
+      </ul>,
+    );
+
+    expect(screen.getByText('changed status')).toBeInTheDocument();
+    expect(screen.queryByText('·')).not.toBeInTheDocument();
+  });
+
   it('forwards ref to the list item', () => {
     const ref = createRef<HTMLLIElement>();
     render(
@@ -157,5 +170,35 @@ describe('TimelineEvent', () => {
   it('merges a custom className', () => {
     const { container } = renderRow({ className: 'custom' });
     expect(container.querySelector('li')).toHaveClass('custom');
+  });
+});
+
+describe('TimelineEvent badge variant', () => {
+  it('marks the row with its icon instead of a spine marker', () => {
+    const { container } = render(
+      <TimelineEvent variant="badge" icon="schedule" timestamp="3h ago">
+        changed status
+      </TimelineEvent>,
+    );
+    expect(container.querySelector('[class*="marker"]')).toBeNull();
+    expect(container.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('still renders the content, timestamp and pin affordance', async () => {
+    const onPin = vi.fn();
+    render(
+      <TimelineEvent
+        variant="badge"
+        icon="schedule"
+        timestamp="3h ago"
+        onPin={onPin}
+      >
+        changed status
+      </TimelineEvent>,
+    );
+    expect(screen.getByText('changed status')).toBeInTheDocument();
+    expect(screen.getByText('3h ago')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /pin/i }));
+    expect(onPin).toHaveBeenCalledOnce();
   });
 });

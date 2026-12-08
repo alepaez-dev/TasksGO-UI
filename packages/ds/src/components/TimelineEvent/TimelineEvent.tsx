@@ -4,7 +4,7 @@ import type { IconName } from '../../icons';
 import { cn } from '../../utils/cn';
 import styles from './TimelineEvent.module.css';
 
-type TimelineEventVariant = 'standalone' | 'nested';
+type TimelineEventVariant = 'standalone' | 'nested' | 'badge';
 
 type TimelineEventPinState =
   | { pinned: true; onPin?: never }
@@ -16,7 +16,7 @@ type TimelineEventPinState =
 export type TimelineEventProps = TimelineEventPinState &
   Omit<HTMLAttributes<HTMLLIElement>, 'children'> & {
     icon: IconName;
-    timestamp: ReactNode;
+    timestamp?: ReactNode;
     variant?: TimelineEventVariant;
     muted?: boolean;
     children: ReactNode;
@@ -25,6 +25,7 @@ export type TimelineEventProps = TimelineEventPinState &
 const variantClass: Record<TimelineEventVariant, string> = {
   standalone: styles.standalone,
   nested: styles.nested,
+  badge: styles.badge,
 };
 
 export const TimelineEvent = forwardRef<HTMLLIElement, TimelineEventProps>(
@@ -64,15 +65,15 @@ export const TimelineEvent = forwardRef<HTMLLIElement, TimelineEventProps>(
         {pinned && <span className={styles.srOnly}>Pinned</span>}
         <Icon name={icon} size="xs" className={styles.icon} />
         <span className={styles.body}>
-          <span id={contentId} className={styles.content}>
-            {children}
-          </span>
-          <span className={styles.timestamp}>
-            <span className={styles.separator} aria-hidden="true">
-              ·
+          <span id={contentId}>{children}</span>
+          {timestamp !== undefined && (
+            <span className={styles.timestamp}>
+              <span className={styles.separator} aria-hidden="true">
+                ·
+              </span>
+              {timestamp}
             </span>
-            {timestamp}
-          </span>
+          )}
           {onPin && (
             <button
               type="button"

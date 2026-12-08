@@ -33,9 +33,6 @@ export function buildSearchIndex(item: ActivityItem): ActivitySearchIndex {
     discussion: join([
       item.actor.name,
       plainText(item.body),
-      // An ask can be marked answered without a reply, so this name may be the
-      // only place the answerer appears — and the UI shows it as "Answered by".
-      item.kind === 'ask' ? item.answeredBy?.name : undefined,
       ...item.replies.flatMap((reply) => [
         reply.actor.name,
         plainText(reply.body),

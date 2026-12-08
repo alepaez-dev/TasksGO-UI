@@ -46,6 +46,16 @@
     var(--ds-space-bottom-sheet-padding-bottom);
 }
 
+.contentWithFooter {
+  padding-bottom: 0;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 0 var(--ds-space-bottom-sheet-padding-x)
+    var(--ds-space-bottom-sheet-padding-bottom);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel {
     transition: none;

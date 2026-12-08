@@ -14,6 +14,18 @@ type TimelineGroupMoreState =
   | { moreLabel: ReactNode; onMoreToggle: () => void; moreExpanded: boolean }
   | { moreLabel?: never; onMoreToggle?: never; moreExpanded?: never };
 
+type TimelineGroupVariant = 'standalone' | 'badge';
+
+const variantClass: Record<TimelineGroupVariant, string> = {
+  standalone: styles.standalone,
+  badge: styles.badge,
+};
+
+const markerClass: Record<TimelineGroupVariant, string> = {
+  standalone: styles.standaloneMarker,
+  badge: styles.badgeMarker,
+};
+
 export type TimelineGroupProps = TimelineGroupMoreState &
   Omit<HTMLAttributes<HTMLLIElement>, 'children'> & {
     /**
@@ -22,6 +34,7 @@ export type TimelineGroupProps = TimelineGroupMoreState &
      * every row of a system-only run — `countActions(group)` computes it.
      */
     count: number;
+    variant?: TimelineGroupVariant;
     /**
      * Prose for the pill, e.g. "Jordan D. performed 2 updates". Expected to
      * restate `count`: the badge is hidden from assistive tech to avoid
@@ -41,6 +54,7 @@ export const TimelineGroup = forwardRef<HTMLLIElement, TimelineGroupProps>(
   (
     {
       count,
+      variant = 'standalone',
       summary,
       meta,
       open,
@@ -55,6 +69,7 @@ export const TimelineGroup = forwardRef<HTMLLIElement, TimelineGroupProps>(
     },
     ref,
   ) => {
+    const isBadge = variant === 'badge';
     const itemsId = useId();
     const toggleRef = useRef<HTMLButtonElement>(null);
     const wasOpen = useRef(open);
@@ -68,8 +83,17 @@ export const TimelineGroup = forwardRef<HTMLLIElement, TimelineGroupProps>(
     }, [open]);
 
     return (
-      <li ref={ref} className={cn(styles.group, className)} {...rest}>
-        <span className={styles.marker} aria-hidden="true" />
+      <li
+        ref={ref}
+        className={cn(styles.group, variantClass[variant], className)}
+        {...rest}
+      >
+        <span
+          className={cn(styles.marker, markerClass[variant])}
+          aria-hidden="true"
+        >
+          {isBadge ? count : null}
+        </span>
         <button
           ref={toggleRef}
           type="button"
@@ -81,12 +105,18 @@ export const TimelineGroup = forwardRef<HTMLLIElement, TimelineGroupProps>(
           aria-expanded={open}
           aria-controls={itemsId}
         >
-          <span className={styles.count} aria-hidden="true">
-            {count}
-          </span>
+          {!isBadge && (
+            <span className={styles.count} aria-hidden="true">
+              {count}
+            </span>
+          )}
           <span className={styles.summary}>{summary}</span>
           {meta !== undefined && <span className={styles.meta}>{meta}</span>}
-          <Icon name="expand_more" size="xs" className={styles.chevron} />
+          <Icon
+            name="expand_more"
+            size="xs"
+            className={cn(styles.chevron, open && styles.chevronOpen)}
+          />
           {matchLabel !== undefined && (
             <span className={styles.match}>{matchLabel}</span>
           )}

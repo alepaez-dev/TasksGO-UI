@@ -9,8 +9,8 @@ const iconNames = Object.keys(iconRegistry) as IconName[];
 
 interface TimelineEventStoryArgs {
   icon: IconName;
-  timestamp: ReactNode;
-  variant?: 'standalone' | 'nested';
+  timestamp?: ReactNode;
+  variant?: 'standalone' | 'nested' | 'badge';
   muted?: boolean;
   pinned?: boolean;
   onPin?: () => void;
@@ -31,7 +31,10 @@ const meta = {
   },
   argTypes: {
     icon: { control: 'select', options: iconNames },
-    variant: { control: 'inline-radio', options: ['standalone', 'nested'] },
+    variant: {
+      control: 'inline-radio',
+      options: ['standalone', 'nested', 'badge'],
+    },
     muted: { control: 'boolean' },
     pinned: { control: 'boolean' },
   },
@@ -41,12 +44,18 @@ const meta = {
     children: 'changed status',
   },
   decorators: [
-    (Story) => (
-      <ul className={feedStyles.timelineFeed} style={{ width: 560 }}>
-        <li className={feedStyles.spine} aria-hidden="true" />
-        <Story />
-      </ul>
-    ),
+    (Story, context) => {
+      const badge = context.args.variant === 'badge';
+      return (
+        <ul
+          className={feedStyles.timelineFeed}
+          style={{ width: badge ? 340 : 560 }}
+        >
+          {!badge && <li className={feedStyles.spine} aria-hidden="true" />}
+          <Story />
+        </ul>
+      );
+    },
   ],
 } satisfies Meta<TimelineEventStoryArgs>;
 
@@ -73,6 +82,18 @@ export const Nested: Story = {
       description: {
         story:
           'Shown flush left on purpose: a nested row carries no indent of its own. TimelineGroup supplies it, so this sits 50px left of a standalone row here. See ComposedRun for the assembled shape.',
+      },
+    },
+  },
+};
+
+export const WithoutTimestamp: Story = {
+  args: { variant: 'nested', timestamp: undefined },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Omit `timestamp` when the row sits inside a group whose header already carries one.',
       },
     },
   },
@@ -123,10 +144,10 @@ export const ComposedRun: Story = {
               'calc(var(--ds-space-timeline-event-gutter) + var(--ds-space-timeline-event-content-indent))',
           }}
         >
-          <TimelineEvent variant="nested" icon="schedule" timestamp="1d 8h ago">
+          <TimelineEvent variant="nested" icon="schedule">
             changed status
           </TimelineEvent>
-          <TimelineEvent variant="nested" icon="tag" timestamp="1d 8h ago">
+          <TimelineEvent variant="nested" icon="tag">
             added label
           </TimelineEvent>
         </ul>
@@ -148,5 +169,22 @@ export const LongContentWraps: Story = {
     icon: 'person',
     children:
       'assigned this ticket to Jordan D. and added Mike R., Alex M. and three others as watchers',
+  },
+};
+
+export const BadgeMarker: Story = {
+  args: {
+    variant: 'badge',
+    icon: 'schedule',
+    children: 'changed status',
+    timestamp: '3h ago',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For feeds with no spine — the narrow-screen Activity tab. The icon becomes the row’s marker, sitting in a filled circle in its own column, so a row still reads as an event without a continuous line to hang off.',
+      },
+    },
   },
 };

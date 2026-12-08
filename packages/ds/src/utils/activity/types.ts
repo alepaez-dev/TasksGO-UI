@@ -42,6 +42,8 @@ export interface ActivityReply {
   readonly at: string;
   readonly actor: ActivityActor;
   readonly body: string;
+  readonly accepted: boolean;
+  readonly attachments: readonly ActivityAttachment[];
 }
 
 interface ActivityItemBase {
@@ -70,8 +72,6 @@ export interface ActivityAsk extends ActivityItemBase {
   readonly reactions: readonly ActivityReaction[];
   readonly replies: readonly ActivityReply[];
   readonly attachments: readonly ActivityAttachment[];
-  /** Absent means the ask is still open — absence is the state, not a missing value. */
-  readonly answeredBy?: ActivityActor;
 }
 
 export interface ActivityEventChange {

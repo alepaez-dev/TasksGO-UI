@@ -21,6 +21,11 @@ const meta: Meta<typeof BottomSheet> = {
       description:
         'Expands the sheet to fill the viewport (no rounded corners, no max-height). Use for search or full-screen takeovers.',
     },
+    footer: {
+      control: false,
+      description:
+        'Pinned below the scrolling content. Use for a composer or an action row that must stay reachable in a long sheet.',
+    },
   },
   decorators: [withDefaultViewport('mobile')],
   parameters: {
@@ -71,6 +76,38 @@ export const Open: Story = {
   render: () => (
     <BottomSheet open onClose={() => {}} aria-label="Demo sheet">
       <p style={{ margin: 0 }}>Sheet content goes here.</p>
+    </BottomSheet>
+  ),
+};
+
+export const WithFooter: Story = {
+  render: () => (
+    <BottomSheet
+      open
+      onClose={() => {}}
+      aria-label="Sheet with a footer"
+      footer={
+        <div className={styles.footer}>
+          <input
+            className={styles.footerInput}
+            placeholder="Comment…"
+            aria-label="Comment"
+          />
+          <button type="button" className={styles.footerSend}>
+            Send
+          </button>
+        </div>
+      }
+    >
+      <ul className={styles.longList}>
+        {Array.from({ length: 24 }, (_, index) => (
+          <li key={index}>
+            <button type="button" className={styles.longRow}>
+              Scrolling row {index + 1}
+            </button>
+          </li>
+        ))}
+      </ul>
     </BottomSheet>
   ),
 };

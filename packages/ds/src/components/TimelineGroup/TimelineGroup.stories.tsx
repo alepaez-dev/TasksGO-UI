@@ -7,6 +7,7 @@ import feedStyles from '../../stories/helpers/timelineFeed.module.css';
 
 interface TimelineGroupStoryArgs {
   count: number;
+  variant?: 'standalone' | 'badge';
   summary: ReactNode;
   meta?: ReactNode;
   open: boolean;
@@ -46,15 +47,22 @@ const meta = {
     open: false,
   },
   decorators: [
-    (Story) => (
-      <ul
-        className={`${feedStyles.timelineFeed} ${feedStyles.boxed}`}
-        style={{ width: 620 }}
-      >
-        <li className={feedStyles.spine} aria-hidden="true" />
-        <Story />
-      </ul>
-    ),
+    (Story, context) => {
+      const badge = context.args.variant === 'badge';
+      return (
+        <ul
+          className={
+            badge
+              ? feedStyles.timelineFeed
+              : `${feedStyles.timelineFeed} ${feedStyles.boxed}`
+          }
+          style={{ width: badge ? 340 : 620 }}
+        >
+          {!badge && <li className={feedStyles.spine} aria-hidden="true" />}
+          <Story />
+        </ul>
+      );
+    },
   ],
 } satisfies Meta<TimelineGroupStoryArgs>;
 
@@ -219,6 +227,29 @@ export const SystemOnly: Story = {
       description: {
         story:
           'A run with no person behind it is never attributed to one: it reads "4 system events", not a bot’s name. `ActivityGroup.actor` holds whichever bot happened to be first, so naming it would credit a deploy to CI.',
+      },
+    },
+  },
+};
+
+export const BadgeMarker: Story = {
+  args: {
+    variant: 'badge',
+    count: 8,
+    summary: (
+      <>
+        <b>Jordan D.</b> performed 8 updates
+      </>
+    ),
+    meta: '· status, description, labels · 3h ago',
+    open: false,
+    children: twoRows,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For feeds with no spine — the narrow-screen Activity tab. The count leaves the pill and becomes the row’s marker, so a run still reads as one unit without a line connecting it to its neighbours. The disclosure contract is unchanged: rows stay unmounted while collapsed.',
       },
     },
   },

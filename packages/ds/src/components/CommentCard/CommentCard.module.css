@@ -2,9 +2,16 @@
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--ds-space-comment-card-gutter-gap);
   list-style: none;
   font-family: var(--ds-font-family-sans);
+}
+
+.entryMd {
+  gap: var(--ds-space-comment-card-gutter-gap-md);
+}
+
+.entryLg {
+  gap: var(--ds-space-comment-card-gutter-gap-lg);
 }
 
 .avatar {
@@ -19,6 +26,13 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-comment-card-head-gap);
+}
+
+.headMd {
+  min-height: var(--ds-space-avatar-size);
+}
+
+.headLg {
   min-height: var(--ds-space-avatar-size-lg);
 }
 
@@ -233,4 +247,55 @@ button.footBtn:focus-visible {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.replyPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-comment-card-reply-preview-gap);
+  width: 100%;
+  min-height: var(--ds-space-comment-card-reply-preview-height);
+  box-sizing: border-box;
+  margin-top: var(--ds-space-comment-card-reply-preview-gap);
+  padding: var(--ds-space-comment-card-reply-preview-padding-y)
+    var(--ds-space-comment-card-reply-preview-padding-x);
+  border: 1px solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-primary);
+  text-align: left;
+  font-family: var(--ds-font-family-sans);
+  cursor: pointer;
+}
+
+.replyPreview:hover {
+  background: var(--ds-color-surface-hover);
+}
+
+.replyPreview:focus-visible {
+  outline: var(--ds-focus-ring-width) solid transparent;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.replyPreviewText {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--ds-text-comment-card-reply-preview-font-size);
+  color: var(--ds-color-text-secondary);
+}
+
+.replyPreviewText b {
+  color: var(--ds-color-text-primary);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.replyPreviewCount {
+  flex-shrink: 0;
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-text-comment-card-reply-count-font-size);
+  font-weight: var(--ds-font-weight-bold);
+  text-transform: uppercase;
+  color: var(--ds-color-accent-primary);
 }

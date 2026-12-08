@@ -1,5 +1,5 @@
 import { createRef, useState, type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { TimelineGroup, type TimelineGroupProps } from './TimelineGroup';
@@ -273,5 +273,108 @@ describe('TimelineGroup', () => {
       </ul>,
     );
     expect(ref.current).toBeInstanceOf(HTMLLIElement);
+  });
+});
+
+describe('TimelineGroup badge variant', () => {
+  const open = () => {};
+
+  it('moves the count out of the pill and makes it the marker', () => {
+    render(
+      <TimelineGroup
+        variant="badge"
+        count={8}
+        summary="Jordan D. performed 8 updates"
+        open={false}
+        onOpenChange={open}
+      >
+        <li>row</li>
+      </TimelineGroup>,
+    );
+    expect(screen.getAllByText('8')).toHaveLength(1);
+    expect(
+      within(screen.getByRole('button')).queryByText('8'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the count inside the pill for the default variant', () => {
+    render(
+      <TimelineGroup
+        count={8}
+        summary="Jordan D. performed 8 updates"
+        open={false}
+        onOpenChange={open}
+      >
+        <li>row</li>
+      </TimelineGroup>,
+    );
+    expect(
+      within(screen.getByRole('button')).getByText('8'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the disclosure contract', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <TimelineGroup
+        variant="badge"
+        count={3}
+        summary="Jordan D. performed 3 updates"
+        open={false}
+        onOpenChange={onOpenChange}
+      >
+        <li>row</li>
+      </TimelineGroup>,
+    );
+    const toggle = screen.getByRole('button', { expanded: false });
+    await userEvent.click(toggle);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it('marks the chevron open, which the pill state class no longer carries', () => {
+    const chevronOf = (el: HTMLElement) =>
+      el.querySelector('[data-icon-name="expand_more"]');
+    const { rerender } = render(
+      <TimelineGroup
+        variant="badge"
+        count={3}
+        summary="Jordan D. performed 3 updates"
+        open={false}
+        onOpenChange={open}
+      >
+        <li>row</li>
+      </TimelineGroup>,
+    );
+    expect(chevronOf(screen.getByRole('button'))).not.toHaveClass(
+      'chevronOpen',
+    );
+
+    rerender(
+      <TimelineGroup
+        variant="badge"
+        count={3}
+        summary="Jordan D. performed 3 updates"
+        open
+        onOpenChange={open}
+      >
+        <li>row</li>
+      </TimelineGroup>,
+    );
+    expect(chevronOf(screen.getByRole('button'))).toHaveClass('chevronOpen');
+  });
+
+  it('still unmounts its rows while collapsed', () => {
+    render(
+      <TimelineGroup
+        variant="badge"
+        count={3}
+        summary="Jordan D. performed 3 updates"
+        open={false}
+        onOpenChange={open}
+      >
+        <li>hidden row</li>
+      </TimelineGroup>,
+    );
+    expect(screen.queryByText('hidden row')).not.toBeInTheDocument();
   });
 });
