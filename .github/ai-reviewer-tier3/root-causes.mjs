@@ -19,6 +19,19 @@ function citedFragment(rest) {
   return titleKey(raw);
 }
 
+function parseMechanism(mechanism) {
+  const m = String(mechanism ?? '').match(MECHANISM_RE);
+  return m ? { path: m[1].toLowerCase(), line: Number(m[2]), fragment: citedFragment(m[3]) } : null;
+}
+
+export function sameMechanism(a, b) {
+  const ma = parseMechanism(a);
+  const mb = parseMechanism(b);
+  if (!ma || !mb || ma.path !== mb.path) return false;
+  if (ma.fragment && mb.fragment) return ma.fragment === mb.fragment;
+  return ma.line === mb.line;
+}
+
 export function checkMechanismCitation(mechanism, { root }) {
   const m = String(mechanism ?? '').match(MECHANISM_RE);
   if (!m) return { ok: false, reason: 'no `path:LINE` citation' };
@@ -131,7 +144,7 @@ export function buildRootCauseMarker(rc, markerPrefix = 'ai-reviewer') {
     fp: rc.fp,
     title: sanitizeText(rc.title, 200),
     mechanism: sanitizeText(rc.sharedMechanism, 200),
-    members: (rc.members ?? []).map((m) => ({ fp: m.fp, title: sanitizeText(m.title, 200), file: m.file, how: m.how ? sanitizeText(m.how, 300) : undefined })),
+    members: (rc.members ?? []).map((m) => ({ fp: m.fp, title: sanitizeText(m.title, 200), file: m.file, how: m.how ? sanitizeText(m.how, 300) : undefined, fixed: m.fixed === true })),
   };
   return `<!-- ${markerPrefix}-rootcause v1 ${JSON.stringify(payload)} -->`;
 }
@@ -176,26 +189,27 @@ export function renderRootCauseComment(rc, markerPrefix = 'ai-reviewer') {
   return lines.join('\n');
 }
 
-export function planRootCausePosts(prior, fresh) {
+export function planRootCausePosts(prior, fresh, isFixed = () => undefined) {
   const update = [];
   const create = [];
   const unchanged = [];
   const claimed = new Set();
   for (const rc of fresh ?? []) {
-    const fps = new Set((rc.members ?? []).map((m) => m.fp));
-    const hit = (prior ?? []).find((p) => !claimed.has(p.id) && (p.members ?? []).some((m) => fps.has(m.fp)));
+    const hit = (prior ?? []).find((p) => !claimed.has(p.id) && sameMechanism(p.mechanism, rc.sharedMechanism));
     if (!hit) {
       create.push(rc);
       continue;
     }
     claimed.add(hit.id);
-    const seen = new Set((hit.members ?? []).map((m) => m.fp));
+    const kept = (hit.members ?? []).map((m) => ({ ...m, fixed: isFixed(m.fp) ?? m.fixed === true }));
+    const fixedChanged = kept.some((m, i) => m.fixed !== (hit.members[i].fixed === true));
+    const seen = new Set(kept.map((m) => m.fp));
     const added = (rc.members ?? []).filter((m) => !seen.has(m.fp));
-    if (!added.length) {
+    if (!added.length && !fixedChanged) {
       unchanged.push({ id: hit.id, rootCause: rc });
       continue;
     }
-    update.push({ id: hit.id, rootCause: { ...rc, fp: hit.fp, members: [...hit.members, ...added] } });
+    update.push({ id: hit.id, rootCause: { ...rc, fp: hit.fp, members: [...kept, ...added] } });
   }
   return { update, create, unchanged };
 }

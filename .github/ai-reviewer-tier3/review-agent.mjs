@@ -83,7 +83,8 @@ export function buildRootCausePosts({ rootCauses, findings, priorMarkers, priorR
     }
     resolved.push({ ...hit, fp: fingerprint('rootcause', rc.title) });
   }
-  return { ...planRootCausePosts(priorRootCauses ?? [], resolved), unresolved };
+  const fixedByFp = new Map((priorMarkers ?? []).filter((m) => m?.fp).map((m) => [m.fp, m.fixed === true]));
+  return { ...planRootCausePosts(priorRootCauses ?? [], resolved, (fp) => fixedByFp.get(fp)), unresolved };
 }
 
 export function anthropicClientOptions(env = process.env) {
@@ -757,7 +758,7 @@ async function main() {
     const { create, update, unchanged, unresolved } = buildRootCausePosts({
       rootCauses: result.rootCauses, findings, priorMarkers, priorRootCauses, unpostedTitles: unpostedFindings.map((f) => f.title),
     });
-    for (const rc of unresolved) core.info(`[root-cause] not posted — member(s) not resolvable to a posted finding: "${rc.title}" (${(rc.members ?? []).join(' | ')})`);
+    for (const rc of unresolved) core.info(`[root-cause] not posted — member(s) not resolvable to a posted finding: "${rc.title}" (${(rc.members ?? []).map((m) => m?.title ?? '?').join(' | ')})`);
     for (const u of unchanged) core.info(`[root-cause] already posted, no new members: "${u.rootCause.title}"`);
     for (const rc of create) {
       try {

@@ -8,6 +8,7 @@ import {
   renderRootCauseComment,
   parseRootCauseMarkers,
   planRootCausePosts,
+  sameMechanism,
   extractFindingBody,
   renderAlreadyReported,
   groupScanByOrigin,
@@ -200,6 +201,7 @@ test('renderRootCauseComment carries a marker that parseRootCauseMarkers reads b
   assert.deepEqual(marker.members.map((m) => m.fp), ['fp1', 'fp2']);
   assert.equal(marker.members[0].file, 'a.tsx');
   assert.equal(marker.members[0].how, cluster.members[0].how, 'the marker keeps each member\'s explanation so an update can re-render it');
+  assert.deepEqual(marker.members.map((m) => m.fixed), [false, false], 'the marker records the fixed state the comment currently shows');
   assert.equal(marker.title, cluster.title);
 });
 
@@ -209,12 +211,14 @@ test('a root-cause marker is not mistaken for a finding marker', async () => {
   assert.equal(parseMarkers(body, PREFIX).length, 0);
 });
 
-test('planRootCausePosts updates a prior cluster that shares a member and creates the rest', () => {
+const MECH_SHIFTED = 'hooks/useOverlayLifecycle.ts:13 return { shouldRender: open || isClosing, isVisible, backdropRef };';
+
+test('planRootCausePosts updates a prior cluster with the same mechanism and creates the rest', () => {
   const m = (fp) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}` });
-  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: 'x.ts:1' }];
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH_SHIFTED }];
   const fresh = [
     { ...cluster, fp: 'new1', members: [m('fp2'), m('fp3')] },
-    { ...cluster, title: 'unrelated', fp: 'new2', members: [m('fp8'), m('fp9')] },
+    { ...cluster, title: 'unrelated', fp: 'new2', sharedMechanism: 'other/Thing.tsx:9 const x = 1;', members: [m('fp8'), m('fp9')] },
   ];
   const { update, create, unchanged } = planRootCausePosts(prior, fresh);
   assert.equal(update.length, 1);
@@ -225,6 +229,78 @@ test('planRootCausePosts updates a prior cluster that shares a member and create
   assert.equal(unchanged.length, 0);
   assert.equal(create.length, 1);
   assert.equal(create[0].fp, 'new2');
+});
+
+test('a fresh cluster that shares a member but cites another file is created, and the prior comment is left alone', () => {
+  const m = (fp) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}` });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH }];
+  const fresh = [{ ...cluster, fp: 'new1', sharedMechanism: 'components/OverlayShell.tsx:71 style.pointerEvents = open ? "auto" : "none";', members: [m('fp2'), m('fp3')] }];
+  const { update, create, unchanged } = planRootCausePosts(prior, fresh);
+  assert.equal(update.length, 0);
+  assert.equal(unchanged.length, 0);
+  assert.deepEqual(create.map((c) => c.fp), ['new1']);
+});
+
+test('a fresh cluster that shares a member but cites a different line of the same file is created', () => {
+  const m = (fp) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}` });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH }];
+  const fresh = [{ ...cluster, fp: 'new1', sharedMechanism: 'hooks/useOverlayLifecycle.ts:9 const isClosing = closing && !open;', members: [m('fp2'), m('fp3')] }];
+  const { update, create } = planRootCausePosts(prior, fresh);
+  assert.equal(update.length, 0);
+  assert.deepEqual(create.map((c) => c.fp), ['new1']);
+});
+
+test('the same mechanism with no shared member extends the prior comment instead of posting a second one', () => {
+  const m = (fp) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}` });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH_SHIFTED }];
+  const fresh = [{ ...cluster, fp: 'new1', members: [m('fp7'), m('fp8')] }];
+  const { update, create } = planRootCausePosts(prior, fresh);
+  assert.equal(create.length, 0);
+  assert.equal(update[0].id, 11);
+  assert.deepEqual(update[0].rootCause.members.map((x) => x.fp), ['fp1', 'fp2', 'fp7', 'fp8']);
+});
+
+test('merging keeps prior members and resolves their fixed state from the live lookup, not the marker', () => {
+  const m = (fp) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}` });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH }];
+  const fresh = [{ ...cluster, fp: 'new1', members: [{ ...m('fp2'), fixed: true }, { ...m('fp3'), fixed: false }] }];
+  const live = new Map([['fp1', true], ['fp2', true]]);
+  const { update } = planRootCausePosts(prior, fresh, (fp) => live.get(fp));
+  assert.deepEqual(update[0].rootCause.members.map((x) => [x.fp, x.fixed]), [['fp1', true], ['fp2', true], ['fp3', false]]);
+  assert.equal(update[0].rootCause.members[0].how, 'how-fp1', 'the prior member keeps its explanation');
+});
+
+test('a cluster with no new members is re-rendered when a member became fixed since the comment was written', () => {
+  const m = (fp, fixed = false) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}`, fixed });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1'), m('fp2')], mechanism: MECH }];
+  const fresh = [{ ...cluster, fp: 'new1', members: [m('fp1', true), m('fp2', true)] }];
+  const live = new Map([['fp1', true], ['fp2', true]]);
+  const { update, unchanged } = planRootCausePosts(prior, fresh, (fp) => live.get(fp));
+  assert.equal(unchanged.length, 0);
+  assert.equal(update[0].id, 11);
+  assert.deepEqual(update[0].rootCause.members.map((x) => x.fixed), [true, true]);
+  assert.match(renderRootCauseComment(update[0].rootCause, PREFIX), /all since fixed in place/i);
+});
+
+test('a cluster with no new members and no fixed-state change stays unchanged', () => {
+  const m = (fp, fixed = false) => ({ fp, title: `t-${fp}`, file: `${fp}.ts`, how: `how-${fp}`, fixed });
+  const prior = [{ id: 11, fp: 'old', title: 'old title', members: [m('fp1', true), m('fp2')], mechanism: MECH }];
+  const fresh = [{ ...cluster, fp: 'new1', members: [m('fp1', true), m('fp2')] }];
+  const live = new Map([['fp1', true], ['fp2', false]]);
+  const { update, unchanged } = planRootCausePosts(prior, fresh, (fp) => live.get(fp));
+  assert.equal(update.length, 0);
+  assert.equal(unchanged.length, 1);
+});
+
+test('sameMechanism compares file and quoted text, ignores the line number, and falls back to the line when a side has no quote', () => {
+  assert.equal(sameMechanism(MECH, MECH_SHIFTED), true);
+  assert.equal(sameMechanism('a.ts:3 `x = 1`', 'a.ts:30 — x = 1'), true);
+  assert.equal(sameMechanism('A.ts:3 x = 1', 'a.ts:3 x = 1'), true);
+  assert.equal(sameMechanism('a.ts:3 x = 1', 'b.ts:3 x = 1'), false);
+  assert.equal(sameMechanism('a.ts:3 x = 1', 'a.ts:3 y = 2'), false);
+  assert.equal(sameMechanism('a.ts:3', 'a.ts:3 x = 1'), true);
+  assert.equal(sameMechanism('a.ts:3', 'a.ts:4 x = 1'), false);
+  assert.equal(sameMechanism('nonsense', 'a.ts:3 x = 1'), false);
 });
 
 test('extractFindingBody keeps the finding text and drops the header, footer and marker', () => {

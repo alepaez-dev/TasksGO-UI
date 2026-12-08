@@ -276,6 +276,14 @@ test('buildRootCausePosts carries the fixed flag of prior members into the post'
 });
 
 
+test('buildRootCausePosts resolves a prior cluster member\'s fixed state from the verify markers on merge', () => {
+  const rootCauses = [{ title: 't', sharedMechanism: 'h.ts:1 x', members: [{ title: 'B', how: 'h' }, { title: 'C', how: 'h' }], recommendation: 'r', nextSymptom: 'n' }];
+  const priorMarkers = [{ file: 'a', title: 'A', fp: 'fpA', fixed: true }, { file: 'b', title: 'B', fp: 'fpB', fixed: false }, { file: 'c', title: 'C', fp: 'fpC', fixed: false }];
+  const priorRootCauses = [{ id: 7, fp: 'rc-old', title: 'old', mechanism: 'h.ts:1 x', members: [{ fp: 'fpA', title: 'A', file: 'a' }, { fp: 'fpB', title: 'B', file: 'b' }] }];
+  const { update } = buildRootCausePosts({ rootCauses, findings: [], priorMarkers, priorRootCauses });
+  assert.deepEqual(update[0].rootCause.members.map((m) => [m.fp, m.fixed]), [['fpA', true], ['fpB', false], ['fpC', false]]);
+});
+
 test('buildRootCausePosts does not resolve a member whose finding was not posted', () => {
   const rootCauses = [{ title: 't', sharedMechanism: 'h.ts:1 x', members: [{ title: 'A', how: 'h' }, { title: 'B', how: 'h' }], recommendation: 'r', nextSymptom: 'n' }];
   const findings = [{ file: 'a', title: 'A', fp: 'fpA' }, { file: 'b', title: 'B', fp: 'fpB' }];
