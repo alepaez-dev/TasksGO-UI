@@ -1,0 +1,8 @@
+import{j as n}from"./jsx-runtime-u17CrQMm.js";import{r as d}from"./iframe-4oHV7IUr.js";import{c as m}from"./cn-2dOUpm6k.js";import{S as u}from"./StatusIcon-v8BMgwcr.js";import{I as p}from"./Icon-CDNctC1x.js";const _="_header_19ksv_1",v="_icon_19ksv_29",f="_label_19ksv_33",y="_count_19ksv_45",h="_chevron_19ksv_55",b="_collapsed_19ksv_67",k="_srOnly_19ksv_72",e={header:_,icon:v,label:f,count:y,chevron:h,collapsed:b,srOnly:k},s=d.forwardRef(({status:o,label:r,count:t,collapsed:a=!1,className:l,...i},c)=>n.jsxs("button",{ref:c,className:m(e.header,a&&e.collapsed,l),...i,type:"button","aria-expanded":!a,children:[n.jsx(u,{status:o,label:r,"aria-hidden":"true",className:e.icon}),n.jsx("span",{className:a?e.srOnly:e.label,children:r})," ",n.jsx("span",{className:a?e.srOnly:e.count,children:t}),!a&&n.jsx(p,{name:"chevron_left",size:"xs",className:e.chevron})]}));s.displayName="BoardColumnHeader";s.__docgenInfo={description:"",methods:[],displayName:"BoardColumnHeader",props:{status:{required:!0,tsType:{name:"union",raw:`| 'backlog'
+| 'todo'
+| 'in-progress'
+| 'in-review'
+| 'ready-for-qa'
+| 'in-qa'
+| 'blocked'
+| 'done'`,elements:[{name:"literal",value:"'backlog'"},{name:"literal",value:"'todo'"},{name:"literal",value:"'in-progress'"},{name:"literal",value:"'in-review'"},{name:"literal",value:"'ready-for-qa'"},{name:"literal",value:"'in-qa'"},{name:"literal",value:"'blocked'"},{name:"literal",value:"'done'"}]},description:""},label:{required:!0,tsType:{name:"string"},description:""},count:{required:!0,tsType:{name:"number"},description:""},collapsed:{required:!1,tsType:{name:"boolean"},description:"",defaultValue:{value:"false",computed:!1}}},composes:["ButtonHTMLAttributes"]};export{s as B};

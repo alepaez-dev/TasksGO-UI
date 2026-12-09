@@ -1,0 +1,1 @@
+const r='button, a[href], input, select, textarea, [role="button"], [role="checkbox"]';function s(n,t,e){const o=t instanceof Element?t.closest(r):null;return!(o&&n.contains(o)||e&&!e.isCollapsed&&n.contains(e.anchorNode))}export{s as i};
