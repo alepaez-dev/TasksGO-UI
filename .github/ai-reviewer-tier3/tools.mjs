@@ -87,11 +87,10 @@ const SUBMIT_FINDINGS_SCHEMA = {
         required: ['file', 'quotedLine', 'verdict'],
       },
     },
-    // Let's force the model to "think" about the suppressed concerns before it decides what goes in "findings" (structured CoT)
     confirmSuppressed: {
       type: 'array',
       description:
-        'REQUIRED, and resolve it BEFORE you decide what goes in `findings`. List EACH defect candidate you examined that is not in `findings` — ' +
+        'REQUIRED, and resolve it BEFORE you decide what goes in `findings`. List EVERY defect candidate in this change that is not in `findings` — ' +
         'every one, cleared or not, not a chosen few. Each entry must complete the FIVE-STEP CLEARANCE GATE in order. ' +
         'All five must succeed; if any one fails, the verdict is `is-a-bug-moved-to-findings` and the concern goes in `findings`. ' +
         'There is no third option and no "minor"/"cosmetic"/"unlikely" exemption — severity belongs on the finding, not on the decision to report it. ' +
@@ -164,7 +163,6 @@ const SUBMIT_FINDINGS_SCHEMA = {
         '`findings` or `confirmSuppressed`, and you are done with them. Used to resume an interrupted review without ' +
         're-paying for finished work. Never list a file you did not finish or only skimmed.',
     },
-    // Last on purpose. The model has already thought about the suppressed concerns and callSiteAudit, so the response should be richer (structured CoT)
     findings: TIER3_FINDINGS,
   },
   required: [...FINDINGS_SCHEMA.required, 'callSiteAudit', 'confirmSuppressed'],

@@ -77,6 +77,30 @@ export function findHedges(text, cap = 5) {
   return [...text.matchAll(HEDGE_RE)].map((m) => m[0].trim()).slice(0, cap);
 }
 
+export const REPORTING_RULE_REASK = {
+  text:
+    'submit_findings rejected: check this change against the reporting rule once more before submitting. ' +
+    'Every defect in it belongs either in `findings` or in `confirmSuppressed` with all five steps (a cited enforcing line is required). ' +
+    'Severity decides how a finding is rated, never whether it is reported: a defect that is minor, unlikely or cosmetic goes in `findings` with severity `low`. ' +
+    'Add any defect that is in neither; if none is missing, resubmit unchanged. Answer from what you have ALREADY read; do not call any other tool.',
+  label: '[reporting rule] Check the change against the reporting rule, then submit.',
+};
+
+export function buildHedgeReask(uses, submitId, reask = REPORTING_RULE_REASK) {
+  return {
+    role: 'user',
+    content: [
+      ...uses.map((u) => ({
+        type: 'tool_result',
+        tool_use_id: u.id,
+        is_error: true,
+        content: u.id === submitId ? reask.text : 'Not run — submit_findings was rejected.',
+      })),
+      { type: 'text', text: reask.label, cache_control: { type: 'ephemeral' } },
+    ],
+  };
+}
+
 const asList = (v) => (Array.isArray(v) ? v : []);
 const countMoved = (rows) => rows.filter((c) => c?.verdict === 'is-a-bug-moved-to-findings').length;
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
@@ -179,7 +203,7 @@ async function streamRoundWithRetry({ client, models, startIdx, maxRetries, base
         const stream = client.beta.messages.stream(buildRequestParams(model, params));
         const msg = await stream.finalMessage();
         if (idx !== startIdx) log(`recovered on fallback model ${model}.`);
-        return { msg, idx };
+        return { msg, idx, requestId: stream.request_id ?? null };
       } catch (e) {
         if (!isTransientError(e)) throw e;
         lastErr = e;
@@ -238,6 +262,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
   let hedgeBaseline = null;
   let hedgeGateRefused = null;
   let refusalCategoryName = null;
+  const refusals = [];
   let reasoningSoFar = '';
   let callSiteAudit = [];
   let confirmSuppressed = [];
@@ -392,6 +417,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
     }
 
     let msg;
+    let requestId = null;
     let truncatedUnaffordable = false;
     try {
       const roundCap = windingDown
@@ -434,6 +460,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
         }
       }
       msg = res.msg;
+      requestId = res.requestId;
       modelIdx = res.idx;
     } catch (e) {
       if (rounds === 0) throw e;
@@ -451,6 +478,11 @@ export async function runReviewAgent({ client, config, system, userMessage, root
       governor.record(msg.usage, models[modelIdx]);
       const nextModel = models[modelIdx + 1];
       const category = refusalCategory(msg);
+      log(
+        `  refusal · request_id=${requestId ?? 'unknown'} · category=${category} · output_tokens=${msg.usage?.output_tokens ?? 0} · ` +
+          `explanation=${JSON.stringify(msg.stop_details?.explanation ?? '(none)')}`,
+      );
+      refusals.push({ category, requestId });
       const notRetried =
         !nextModel ? 'no fallback model'
         : category === 'reasoning_extraction' ? `${category} is not retried on another model`
@@ -559,7 +591,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
                     is_error: true,
                     content:
                       `submit_findings rejected: ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} required — follow each field's description. ` +
-                      'For `confirmSuppressed`, resolve each defect candidate you examined that is not in `findings`, cleared or not, BEFORE deciding what goes in `findings`; ' +
+                      'Every defect candidate in this change goes either in `findings` or in `confirmSuppressed` with all five steps; settle that BEFORE you fill `findings`; ' +
                       'anything that turns out to be real belongs in `findings`, not only in the record. ' +
                       'Answer from what you have ALREADY read; do not call any other tool. Then call submit_findings again.',
                   }
@@ -588,29 +620,11 @@ export async function runReviewAgent({ client, config, system, userMessage, root
         hedgeBaseline = submit.input;
         bankSubmission();
         if (logLevel !== 'quiet') {
-          log(`round ${rounds}/${config.maxRounds}: reasoning hand-waved ${hedges.length} concern(s) — asking once for each to enter confirmSuppressed.`);
+          log(`round ${rounds}/${config.maxRounds}: reasoning hand-waved ${hedges.length} concern(s) — asking once to check the change against the reporting rule.`);
           for (const h of hedges) log(`  hand-wave · "${h}"`);
         }
         clearUserBreakpoints();
-        messages.push({
-          role: 'user',
-          content: [
-            ...uses.map((u) => ({
-              type: 'tool_result',
-              tool_use_id: u.id,
-              is_error: true,
-              content:
-                u.id === submit.id
-                  ? 'submit_findings rejected: before submitting, route every defect candidate in this change that is not in `findings` ' +
-                    'and was cleared on impact grounds ("acceptable", "best-effort", "cosmetic", "harmless", "fine since", "not a real bug", "not worth reporting"). ' +
-                    'Those are SEVERITY judgements, never clearances. For EACH such candidate: put it in `confirmSuppressed` with all five ' +
-                    'steps (a cited enforcing line is required), or move it to `findings` with severity `low`. If every such candidate is ' +
-                    'already recorded, resubmit unchanged. Answer from what you have ALREADY read; do not call any other tool.'
-                  : 'Not run — submit_findings was rejected.',
-            })),
-            { type: 'text', text: '[hand-wave] Route each such defect candidate through the gate, then submit.', cache_control: { type: 'ephemeral' } },
-          ],
-        });
+        messages.push(buildHedgeReask(uses, submit.id));
         continue;
       }
       acceptSubmission(submit.input);
@@ -688,6 +702,7 @@ export async function runReviewAgent({ client, config, system, userMessage, root
     usedFallback: modelIdx > 0,
     interruptedReason: governor.interruptedReason,
     refusalCategory: refusalCategoryName,
+    refusals,
     hedgeGateRefused,
     windDownReason,
     rounds,

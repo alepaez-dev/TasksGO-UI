@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runReviewAgent, describeToolUse, summarizeToolResult, budgetGuidance, budgetPhase, isTransientError, findHedges } from './agent-loop.mjs';
+import { runReviewAgent, describeToolUse, summarizeToolResult, budgetGuidance, budgetPhase, isTransientError, findHedges, buildHedgeReask, REPORTING_RULE_REASK } from './agent-loop.mjs';
+import { TOOL_DEFS } from './tools.mjs';
+import { REVIEW_AGENT_SYSTEM_PROMPT, PRIMARY_RULES_REMINDER, CI_ORACLE_RULE, VERIFY_SYSTEM_PROMPT } from './prompts.mjs';
 
 const config = {
   model: 'claude-opus-4-8',
@@ -626,7 +628,7 @@ function scriptedClient(steps) {
         stream(params) {
           calls.push(structuredClone(params));
           const step = steps[Math.min(i++, steps.length - 1)];
-          return { finalMessage: async () => { if (step instanceof Error) throw step; return step; } };
+          return { request_id: `req_${calls.length}`, finalMessage: async () => { if (step instanceof Error) throw step; return step; } };
         },
       },
     },
@@ -835,6 +837,91 @@ test('the hand-wave re-ask never quotes the reasoning it scanned', async () => {
   assert.match(reask, /confirmSuppressed/);
   assert.doesNotMatch(reask, /positioned ancestor|out of flow/, 'thinking text must not be sent back to the model');
   assert.doesNotMatch(reask, /your reasoning|your thinking/i);
+  assert.match(reask, /reporting rule/);
+  assert.match(reask, /severity `low`/);
+  assert.doesNotMatch(reask, /impact grounds|cleared on/i);
+  assert.doesNotMatch(reask, /\b(acceptable|best-effort|harmless|fine since|not a real bug|not worth reporting)\b/);
+  assert.doesNotMatch(reask, /\[hand-wave\]/);
+});
+
+test('buildHedgeReask answers every tool_use and ends with the reporting-rule label', () => {
+  const msg = buildHedgeReask([{ id: 'ts' }, { id: 'tg' }], 'ts');
+  assert.equal(msg.role, 'user');
+  assert.deepEqual(msg.content.map((b) => b.tool_use_id ?? b.type), ['ts', 'tg', 'text']);
+  assert.ok(msg.content.slice(0, 2).every((b) => b.type === 'tool_result' && b.is_error === true));
+  assert.equal(msg.content[0].content, REPORTING_RULE_REASK.text);
+  assert.equal(msg.content[1].content, 'Not run — submit_findings was rejected.');
+  assert.deepEqual(msg.content[2], { type: 'text', text: REPORTING_RULE_REASK.label, cache_control: { type: 'ephemeral' } });
+});
+
+test('buildHedgeReask sends another re-ask when one is passed', () => {
+  const msg = buildHedgeReask([{ id: 'ts' }], 'ts', { text: 'T', label: 'L' });
+  assert.equal(msg.content[0].content, 'T');
+  assert.equal(msg.content[1].text, 'L');
+});
+
+test('every refusal logs its request id, category, output tokens and explanation', async () => {
+  const refused = { ...refusalMsg('reasoning_extraction'), stop_details: { type: 'refusal', category: 'reasoning_extraction', explanation: 'declined by policy' }, usage: { input_tokens: 100, output_tokens: 412 } };
+  const { client } = scriptedClient([grepMsg(), refused]);
+  const lines = [];
+  await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root, log: (l) => lines.push(l) });
+  assert.ok(lines.includes('  refusal · request_id=req_2 · category=reasoning_extraction · output_tokens=412 · explanation="declined by policy"'), lines.join('\n'));
+});
+
+test('a refused re-ask logs its refusal details', async () => {
+  const { client } = scriptedClient([hedgedSubmit({ findings: [], callSiteAudit: [], confirmSuppressed: [] }), refusalMsg('reasoning_extraction')]);
+  const lines = [];
+  await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root, log: (l) => lines.push(l) });
+  assert.ok(lines.includes('  refusal · request_id=req_2 · category=reasoning_extraction · output_tokens=0 · explanation="(none)"'), lines.join('\n'));
+});
+
+test('a refusal recovered on the fallback model is still recorded', async () => {
+  const { client } = scriptedClient([refusalMsg('cyber'), submitMsg()]);
+  const out = await runReviewAgent({ client, config: fast({ fallbackModel: 'claude-opus-4-7' }), system: 'sys', userMessage: 'r', root, log: () => {} });
+  assert.equal(out.submitted, true);
+  assert.deepEqual(out.refusals, [{ category: 'cyber', requestId: 'req_1' }]);
+});
+
+test("a refusal explanation can't start a new log line", async () => {
+  const refused = { ...refusalMsg('reasoning_extraction'), stop_details: { type: 'refusal', category: 'reasoning_extraction', explanation: 'blocked\n::error::fake' }, usage: { input_tokens: 100, output_tokens: 0 } };
+  const { client } = scriptedClient([grepMsg(), refused]);
+  const lines = [];
+  await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root, log: (l) => lines.push(l) });
+  const refusalLine = lines.find((l) => l.startsWith('  refusal ·'));
+  assert.ok(refusalLine && !refusalLine.includes('\n'), refusalLine);
+  assert.ok(refusalLine.endsWith('explanation="blocked\\n::error::fake"'), refusalLine);
+});
+
+test('a refusal with no request id and no stop_details still logs its details', async () => {
+  const msg = { stop_reason: 'refusal', stop_details: null, content: [], usage: { input_tokens: 10, output_tokens: 0 } };
+  const client = { beta: { messages: { stream: () => ({ finalMessage: async () => msg }) } } };
+  const lines = [];
+  const out = await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root, log: (l) => lines.push(l) });
+  assert.equal(out.interruptedReason, 'refusal');
+  assert.ok(lines.includes('  refusal · request_id=unknown · category=uncategorized · output_tokens=0 · explanation="(none)"'), lines.join('\n'));
+});
+
+const ASKS_ABOUT_THE_MODEL = /you examined|your reasoning|your thinking/i;
+
+test('no prompt or tool description sent to the model asks about what it examined or reasoned', () => {
+  const sent = {
+    REVIEW_AGENT_SYSTEM_PROMPT,
+    PRIMARY_RULES_REMINDER,
+    CI_ORACLE_RULE,
+    VERIFY_SYSTEM_PROMPT,
+    TOOL_DEFS: JSON.stringify(TOOL_DEFS),
+    REPORTING_RULE_REASK: JSON.stringify(REPORTING_RULE_REASK),
+  };
+  for (const [name, text] of Object.entries(sent)) assert.doesNotMatch(text, ASKS_ABOUT_THE_MODEL, name);
+});
+
+test('the completeness bounce asks about the change, not about what the model examined', async () => {
+  const missingRecord = { content: [{ type: 'tool_use', id: 'ts', name: 'submit_findings', input: { findings: [], callSiteAudit: [] } }], usage: { input_tokens: 100, output_tokens: 10 } };
+  const { client, calls } = scriptedClient([missingRecord, submitMsg()]);
+  await runReviewAgent({ client, config: fast(), system: 'sys', userMessage: 'r', root, log: () => {} });
+  const bounce = JSON.stringify(calls[1].messages.at(-1));
+  assert.match(bounce, /Every defect candidate in this change goes either in `findings` or in `confirmSuppressed` with all five steps/);
+  assert.doesNotMatch(bounce, ASKS_ABOUT_THE_MODEL);
 });
 
 const nearCeiling = fast({

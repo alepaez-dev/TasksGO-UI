@@ -1085,6 +1085,7 @@ export function renderStatusBody({
   cleared = null,
   maxClearedConcerns,
   clearedBlock = null,
+  incomplete = false,
 }) {
   const lines = ['### 🤖 AI bug review — latest run', ''];
   if (skipped) {
@@ -1104,7 +1105,12 @@ export function renderStatusBody({
       '',
     );
   } else {
-    lines.push(`No new issues found ✅ (previously reported: ${seenCount}).`, '');
+    lines.push(
+      incomplete
+        ? `⚠️ The review did not finish — no new findings were posted (previously reported: ${seenCount}).`
+        : `No new issues found ✅ (previously reported: ${seenCount}).`,
+      '',
+    );
   }
   if (resolved > 0) {
     lines.push(`Auto-resolved **${resolved}** previously-reported thread(s) now confirmed fixed. ✅`, '');
@@ -1956,6 +1962,7 @@ export async function writeJobSummary({
   resolved = 0,
   callSiteAudit = null,
   confirmSuppressed = null,
+  incomplete = false,
 }) {
   try {
     core.summary.addHeading('🤖 AI bug review', 2);
@@ -1966,7 +1973,7 @@ export async function writeJobSummary({
     core.summary.addRaw(`Previously reported (de-duplicated): **${seenCount}**.\n\n`);
     if (resolved > 0) core.summary.addRaw(`Auto-resolved (Claude-verified fixed): **${resolved}**.\n\n`);
     if (findings.length === 0) {
-      core.summary.addRaw('No new issues found in this run. ✅\n\n');
+      core.summary.addRaw(incomplete ? '⚠️ The review did not finish — no new findings were posted.\n\n' : 'No new issues found in this run. ✅\n\n');
     } else {
       core.summary.addRaw(`Posted **${postedInline}** inline + **${postedGeneral}** summary finding(s).\n\n`);
       core.summary.addTable([
