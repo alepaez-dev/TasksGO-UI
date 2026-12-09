@@ -4,7 +4,15 @@ import type { ActivityRelativeDay } from '../../utils/activity/types';
 import styles from './TimelineDivider.module.css';
 
 // h1 is reserved for page titles; a day heading is a subsection of the feed.
-type HeadingLevel = 2 | 3 | 4 | 5 | 6;
+const HEADING_TAG = {
+  2: 'h2',
+  3: 'h3',
+  4: 'h4',
+  5: 'h5',
+  6: 'h6',
+} as const;
+
+type HeadingLevel = keyof typeof HEADING_TAG;
 
 type TimelineDividerVariant =
   | {
@@ -92,7 +100,7 @@ export const TimelineDivider = forwardRef<HTMLLIElement, TimelineDividerProps>(
           .filter(Boolean)
           .join(' · ');
 
-    const Heading = `h${headingLevel}` as const;
+    const Heading = HEADING_TAG[headingLevel] ?? 'h3';
 
     return (
       <li

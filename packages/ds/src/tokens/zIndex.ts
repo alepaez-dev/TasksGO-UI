@@ -1,4 +1,5 @@
 export const zIndex = {
+  boardLane: '1',
   header: '30',
   bottomTabBar: '32',
   fab: '35',

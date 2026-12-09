@@ -125,6 +125,19 @@ describe('TicketTitleBlock', () => {
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   });
 
+  it('falls back to an h1 for a level outside its range', () => {
+    render(
+      <TicketTitleBlock
+        title="Edge caching"
+        // @ts-expect-error outside the typed levels
+        headingLevel={5}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Edge caching' }),
+    ).toBeInTheDocument();
+  });
+
   it('keeps the heading level when editable', () => {
     render(
       <TicketTitleBlock

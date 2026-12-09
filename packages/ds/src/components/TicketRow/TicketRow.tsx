@@ -6,23 +6,9 @@ import { ProgressBar } from '../ProgressBar';
 import { StatusIcon, type TicketStatus } from '../StatusIcon';
 import { TicketId } from '../TicketId';
 import { cn } from '../../utils/cn';
+import type { TicketPerson, TicketQa } from '../../types/ticket';
+import { isOpeningClick } from '../../utils/isOpeningClick';
 import styles from './TicketRow.module.css';
-
-const INTERACTIVE_SELECTOR =
-  'button, a[href], input, select, textarea, [role="button"], [role="checkbox"]';
-
-export type TicketPerson = Readonly<{
-  name: string;
-  initial: string;
-  tint?: string;
-  isYou?: boolean;
-}>;
-
-export type TicketQa = Readonly<{
-  passed: number;
-  total: number;
-  failed: number;
-}>;
 
 export interface TicketRowProps extends Omit<
   HTMLAttributes<HTMLLIElement>,
@@ -65,20 +51,8 @@ export const TicketRow = forwardRef<HTMLLIElement, TicketRowProps>(
     const hasExtras = hasPrs || qa !== undefined;
 
     function handleRowClick(e: MouseEvent<HTMLDivElement>) {
-      const row = e.currentTarget;
-      const interactive =
-        e.target instanceof Element
-          ? e.target.closest(INTERACTIVE_SELECTOR)
-          : null;
-      if (interactive && row.contains(interactive)) return;
-      const selection = window.getSelection();
-      if (
-        selection &&
-        !selection.isCollapsed &&
-        row.contains(selection.anchorNode)
-      )
-        return;
-      onOpen();
+      if (isOpeningClick(e.currentTarget, e.target, window.getSelection()))
+        onOpen();
     }
 
     return (

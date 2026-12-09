@@ -1,0 +1,19 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-scale-sm);
+}
+
+.column {
+  flex: none;
+  width: 220px;
+}
+
+.collapsedColumn {
+  width: 40px;
+}

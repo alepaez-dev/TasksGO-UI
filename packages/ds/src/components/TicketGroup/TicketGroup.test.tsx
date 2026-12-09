@@ -59,6 +59,20 @@ describe('TicketGroup', () => {
     ).toBeInTheDocument();
   });
 
+  it('falls back to an h2 for a level outside its range', () => {
+    render(
+      <TicketGroup
+        title="Blocked"
+        count={0}
+        // @ts-expect-error outside the typed levels
+        headingLevel={7}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Blocked' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows the ticket count', () => {
     render(group());
     expect(screen.getByText('4')).toBeInTheDocument();

@@ -1,0 +1,8 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.lane {
+  width: 156px;
+}

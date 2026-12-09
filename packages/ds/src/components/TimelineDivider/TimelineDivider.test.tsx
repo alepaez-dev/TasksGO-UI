@@ -219,6 +219,20 @@ describe('TimelineDivider', () => {
     expect(screen.getByRole('heading', { level: 4 })).toBeInTheDocument();
   });
 
+  it('falls back to an h3 for a level outside its range', () => {
+    renderInList(
+      <TimelineDivider
+        type="dayDivider"
+        relative={null}
+        at={AT}
+        // @ts-expect-error outside the typed levels
+        headingLevel={7}
+        locale="en-US"
+      />,
+    );
+    expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument();
+  });
+
   it('does not make a gap a heading', () => {
     renderInList(
       <TimelineDivider type="gapDivider" durationMs={60 * 60 * 1000} />,

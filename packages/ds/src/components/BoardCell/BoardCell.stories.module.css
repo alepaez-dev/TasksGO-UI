@@ -1,0 +1,48 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.column {
+  width: 280px;
+}
+
+.collapsedColumn {
+  display: grid;
+  width: 40px;
+  height: 240px;
+}
+
+.emptyCell {
+  min-height: 88px;
+}
+
+.scroller {
+  overflow-x: auto;
+  padding-bottom: var(--ds-space-scale-md);
+}
+
+.grid {
+  display: grid;
+  gap: var(--ds-space-scale-sm);
+  min-width: min-content;
+}
+
+.boardGrid {
+  grid-template-columns: 40px repeat(7, minmax(220px, 1fr));
+}
+
+.lanesGrid {
+  grid-template-columns: 156px 40px repeat(6, minmax(220px, 1fr)) 40px;
+}
+
+.tall {
+  min-height: 320px;
+}
+
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: var(--ds-z-board-lane);
+  background-color: var(--ds-color-surface-secondary);
+}

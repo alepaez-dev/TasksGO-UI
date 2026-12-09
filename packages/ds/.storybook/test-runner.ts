@@ -24,17 +24,33 @@ function formatResults(results: Result[]): string {
     .join('\n');
 }
 
+type ViewportSize = { width: number; height: number };
+
+let defaultViewport: ViewportSize | null = null;
+
 const config: TestRunnerConfig = {
   async preVisit(page, context) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await injectAxe(page);
 
     const storyContext = await getStoryContext(page, context);
+    defaultViewport ??= page.viewportSize();
+    const viewport =
+      defaultViewport &&
+      ((storyContext.parameters?.testViewport as ViewportSize | undefined) ??
+        defaultViewport);
+    const current = page.viewportSize();
+    if (
+      viewport &&
+      (current?.width !== viewport.width || current?.height !== viewport.height)
+    ) {
+      await page.setViewportSize(viewport);
+    }
+
     const viewportOpts = storyContext.parameters?.viewport?.options as
       | Record<string, { name?: string }>
       | undefined;
-    const usesMobileViewportSet =
-      viewportOpts?.responsive?.name === 'Default';
+    const usesMobileViewportSet = viewportOpts?.responsive?.name === 'Default';
 
     if (usesMobileViewportSet) {
       await page
@@ -95,9 +111,7 @@ const config: TestRunnerConfig = {
     );
 
     if (results.violations.length > 0) {
-      throw new Error(
-        `A11y violations:\n${formatResults(results.violations)}`,
-      );
+      throw new Error(`A11y violations:\n${formatResults(results.violations)}`);
     }
 
     if (results.incomplete.length > 0) {

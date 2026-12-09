@@ -3,7 +3,9 @@ import { Badge } from '../Badge';
 import { cn } from '../../utils/cn';
 import styles from './TicketGroup.module.css';
 
-type TicketGroupHeadingLevel = 2 | 3 | 4;
+const HEADING_TAG = { 2: 'h2', 3: 'h3', 4: 'h4' } as const;
+
+type TicketGroupHeadingLevel = keyof typeof HEADING_TAG;
 
 export interface TicketGroupProps extends Omit<
   HTMLAttributes<HTMLElement>,
@@ -36,7 +38,7 @@ export const TicketGroup = forwardRef<HTMLElement, TicketGroupProps>(
     ref,
   ) => {
     const titleId = useId();
-    const Heading = `h${headingLevel}` as const;
+    const Heading = HEADING_TAG[headingLevel] ?? 'h2';
     const hasRows = count > 0;
 
     return (
