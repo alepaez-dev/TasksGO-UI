@@ -21,8 +21,9 @@ maintained by you.
    fingerprint marker used for de-duplication).
 4. Re-runs read those markers back, so the **same issue is never posted twice** — even across
    commits and re-labels.
-5. On each re-run it also **re-checks every open thread it owns** against the current code and the
-   full PR diff, and **auto-resolves** the ones Claude confirms are fixed (see
+5. On each re-run it also **re-checks every open thread it owns** against the current code, the
+   changes since each finding was filed, the CI results (Tier 3), and the full PR diff, and
+   **auto-resolves** the ones Claude confirms are fixed (see
    [Auto-resolving fixed findings](#auto-resolving-fixed-findings)).
 
 Everything is in `.github/ai-reviewer/`:
@@ -87,6 +88,8 @@ When you want it to watch for something specific, add a rule. Concrete beats ver
 | `maxVerifyThreads` | `20` | Max threads re-checked per run. Never-checked and outdated threads are verified first; any beyond the cap mark verification *incomplete* for this commit, so a later push **or re-label** re-runs the verification pass (without re-billing findings) to cover the rest. Raise it to cover more at once. |
 | `verifyWindowLines` | `40` | Lines of current code shown around each finding's location during verification. |
 | `maxVerifyFileChars` | `60000` | Cap on the per-file code excerpt sent to Claude during verification. |
+| `maxVerifySinceReportChars` | `60000` | Cap on the "changes since the finding was filed" diffs sent to Claude during verification, across all filing commits. |
+| `maxVerifyFindingChars` | `2000` | Cap on each finding's posted text sent to Claude during verification. |
 | `maxVerifyOutputTokens` | `24000` | Output cap for the verify call (its output is small JSON). Smaller than `maxOutputTokens` to lower the worst-case ceiling; keep it big enough to cover adaptive thinking over `maxVerifyThreads` findings, or the call truncates and resolves nothing. |
 | `ignore` | see file | Glob list of paths never reviewed (lockfiles, generated CSS, assets, …). |
 
@@ -191,7 +194,7 @@ Claude classifies each as:
 
 | Verdict | What happens |
 |---|---|
-| **fixed** (positively confirmed gone) | Thread is **resolved**, with a `✅ Verified fixed in <sha>` reply. |
+| **fixed** (positively confirmed gone — by a code change, or by a test added since the finding was filed that runs the reported failure and passes in CI) | Thread is **resolved**, with a `✅ Verified fixed in <sha>` reply. |
 | **still-present** (positively confirmed) | Thread stays **open** (no reply — the open thread is the signal). |
 | **unsure** (can't confirm) | Thread stays **open** with a one-time `🤔 couldn't auto-verify` reply, so a human settles it. |
 
