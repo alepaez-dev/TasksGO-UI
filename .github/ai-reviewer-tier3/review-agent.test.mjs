@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { touchesFrontend, renderCiChecksBlock, trustedCheckRuns, renderCoveredStub, corroborateCoverage, interruptNote } from './review-agent.mjs';
+import { touchesFrontend, renderCiChecksBlock, trustedCheckRuns, renderCoveredStub, corroborateCoverage, interruptNote, refusalFailure, reviewFinished } from './review-agent.mjs';
 
 test('a refusal interrupt is reported as a declined request, not as the maxRounds limit', () => {
   const config = { model: 'claude-opus-5-5', maxRounds: 40, costCeilingUsd: 2, pricing: {} };
@@ -25,6 +25,31 @@ test('a refused hand-wave re-ask is noted on a submitted run, alongside a wind-d
   assert.match(both, /budget ceiling/);
   assert.match(both, /refusal: reasoning_extraction/);
   assert.equal(interruptNote({ submitted: true, usage: {}, costUsd: 0.4 }, config), null);
+});
+
+test('a refusal fails the job; other interrupts do not', () => {
+  assert.equal(refusalFailure({ interruptedReason: 'refusal', refusalCategory: 'reasoning_extraction' }),
+    'Tier 3 stopped early: the model declined the request (refusal: reasoning_extraction); findings may be incomplete (see the run log).');
+  assert.equal(refusalFailure({ interruptedReason: 'refusal', refusalCategory: null }),
+    'Tier 3 stopped early: the model declined the request (refusal: uncategorized); findings may be incomplete (see the run log).');
+  assert.equal(refusalFailure({ submitted: true, interruptedReason: null, hedgeGateRefused: { category: 'reasoning_extraction', handWaves: 3 } }),
+    'Tier 3 submitted, but the model declined the hand-wave re-ask (refusal: reasoning_extraction); 3 hand-wave(s) went ungated (see the run log).');
+  assert.equal(refusalFailure({ interruptedReason: 'budget' }), null);
+  assert.equal(refusalFailure({ submitted: true, interruptedReason: null, hedgeGateRefused: null }), null);
+});
+
+test('a run with a refusal does not count as a finished review', () => {
+  assert.equal(reviewFinished({ submitted: true, interruptedReason: null, hedgeGateRefused: null, refusals: [] }), true);
+  assert.equal(reviewFinished({ submitted: true, interruptedReason: null, hedgeGateRefused: { category: 'reasoning_extraction', handWaves: 1 }, refusals: [{ category: 'reasoning_extraction', requestId: 'req_2' }] }), false);
+  assert.equal(reviewFinished({ submitted: true, interruptedReason: null, hedgeGateRefused: null, refusals: [{ category: 'cyber', requestId: 'req_1' }] }), false);
+  assert.equal(reviewFinished({ submitted: true, interruptedReason: 'budget', hedgeGateRefused: null, refusals: [] }), false);
+  assert.equal(reviewFinished({ submitted: false, interruptedReason: null, hedgeGateRefused: null, refusals: [] }), false);
+});
+
+test('a refusal the fallback model recovered from still fails the job', () => {
+  const recovered = 'Tier 3 continued on the fallback model after the model declined a request (refusal: cyber); see the run log.';
+  assert.equal(refusalFailure({ submitted: true, interruptedReason: null, hedgeGateRefused: null, refusals: [{ category: 'cyber', requestId: 'req_1' }] }), recovered);
+  assert.equal(refusalFailure({ submitted: false, interruptedReason: 'budget', hedgeGateRefused: null, refusals: [{ category: 'cyber', requestId: 'req_1' }] }), recovered);
 });
 
 test('touchesFrontend detects frontend files and ignores CI-only changes', () => {

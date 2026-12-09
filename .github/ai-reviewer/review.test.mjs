@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   annotatePatch,
   globToRegExp,
@@ -20,6 +23,7 @@ import {
   addUsage,
   estimateInputTokens,
   renderStatusBody,
+  writeJobSummary,
   parseStatusReviewedSha,
   parseStatusVerifiedSha,
   verificationComplete,
@@ -454,6 +458,40 @@ check('renderStatusBody distinguishes found-but-not-posted from a clean run', ()
   const clean = renderStatusBody({ model: 'm', posted: 0, findingsCount: 0, seenCount: 1 });
   assert.match(clean, /No new issues found ✅/);
   assert.ok(!clean.includes('but none were posted'));
+});
+
+check('renderStatusBody never calls an unfinished review clean', () => {
+  const unfinished = renderStatusBody({ model: 'm', posted: 0, findingsCount: 0, seenCount: 5, incomplete: true });
+  assert.ok(!unfinished.includes('No new issues found'));
+  assert.match(unfinished, /⚠️ The review did not finish — no new findings were posted \(previously reported: 5\)\./);
+  const partial = renderStatusBody({ model: 'm', posted: 2, findingsCount: 2, seenCount: 0, incomplete: true });
+  assert.match(partial, /Posted \*\*2\*\* new issue\(s\)/);
+});
+
+const checkAsync = async (name, fn) => {
+  await fn();
+  passed += 1;
+  console.log(`  ✓ ${name}`);
+};
+
+await checkAsync('writeJobSummary never calls an unfinished review clean', async () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'summary-')), 'summary.md');
+  writeFileSync(file, '');
+  const previous = process.env.GITHUB_STEP_SUMMARY;
+  process.env.GITHUB_STEP_SUMMARY = file;
+  try {
+    const config = { model: 'm', effort: 'high', minConfidence: 'medium', minSeverity: 'low', maxFindings: 10 };
+    await writeJobSummary({ findings: [], config, incomplete: true });
+    const unfinished = readFileSync(file, 'utf8');
+    assert.ok(!unfinished.includes('No new issues found'));
+    assert.match(unfinished, /⚠️ The review did not finish — no new findings were posted\./);
+    writeFileSync(file, '');
+    await writeJobSummary({ findings: [], config });
+    assert.match(readFileSync(file, 'utf8'), /No new issues found in this run\. ✅/);
+  } finally {
+    if (previous === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+    else process.env.GITHUB_STEP_SUMMARY = previous;
+  }
 });
 
 check('reviewFullySurfaced gates the reviewed-SHA so unposted findings are not silently lost', () => {

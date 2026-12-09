@@ -200,6 +200,23 @@ export function interruptNote(result, config) {
   return `Tier 3 stopped early — hit the maxRounds limit (${config.maxRounds}) after ${spend}. Findings may be incomplete.`;
 }
 
+export function refusalFailure(result) {
+  if (result.interruptedReason === 'refusal') {
+    return `Tier 3 stopped early: the model declined the request (refusal: ${result.refusalCategory ?? 'uncategorized'}); findings may be incomplete (see the run log).`;
+  }
+  if (result.hedgeGateRefused) {
+    return `Tier 3 submitted, but the model declined the hand-wave re-ask (refusal: ${result.hedgeGateRefused.category}); ${result.hedgeGateRefused.handWaves} hand-wave(s) went ungated (see the run log).`;
+  }
+  if (result.refusals?.length) {
+    return `Tier 3 continued on the fallback model after the model declined a request (refusal: ${[...new Set(result.refusals.map((r) => r.category))].join(', ')}); see the run log.`;
+  }
+  return null;
+}
+
+export function reviewFinished(result) {
+  return Boolean(result.submitted) && !result.interruptedReason && !refusalFailure(result);
+}
+
 async function main() {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -560,11 +577,9 @@ async function main() {
     core.warning(`Tier 3 hit maxRounds (${config.maxRounds}); findings may be incomplete.`);
   } else if (result.interruptedReason === 'error') {
     core.warning('Tier 3 stopped early after a model API error; findings may be incomplete (see the run log).');
-  } else if (result.interruptedReason === 'refusal') {
-    core.warning(`Tier 3 stopped early: the model declined the request (refusal: ${result.refusalCategory ?? 'uncategorized'}); findings may be incomplete (see the run log).`);
-  } else if (result.hedgeGateRefused) {
-    core.warning(`Tier 3 submitted, but the model declined the hand-wave re-ask (refusal: ${result.hedgeGateRefused.category}); ${result.hedgeGateRefused.handWaves} hand-wave(s) went ungated (see the run log).`);
   }
+  const failure = refusalFailure(result);
+  if (failure) core.setFailed(failure);
   if (result.toolBudgetExhausted) {
     core.warning(`Tier 3 hit the tool-call budget (maxToolCalls=${config.maxToolCalls}); the model was asked to wrap up, so exploration may be incomplete.`);
   }
@@ -609,13 +624,13 @@ async function main() {
 
   // A budget/round/error interrupt — OR the model ending without ever calling submit_findings — means
   // the review did NOT finish; do not mark this commit reviewed, so re-applying the label retries.
-  const reviewComplete = result.submitted && !result.interruptedReason;
+  const reviewComplete = reviewFinished(result);
   core.info(
     reviewComplete
       ? `[checkpoint] advancing reviewed sha ${lastReviewedSha ? lastReviewedSha.slice(0, 7) : '(none)'} -> ${pr.headSha.slice(0, 7)}` +
           (result.windDownReason ? ` (wound down on ${result.windDownReason}, still submitted)` : '')
       : `[checkpoint] NOT advancing reviewed sha (staying at ${lastReviewedSha ? lastReviewedSha.slice(0, 7) : 'none'}) — ` +
-          `submitted=${result.submitted} interrupted=${result.interruptedReason ?? 'no'}`,
+          `submitted=${result.submitted} interrupted=${result.interruptedReason ?? 'no'} refusal=${failure ? 'yes' : 'no'}`,
   );
   if (!result.submitted && !result.interruptedReason) {
     core.warning(
@@ -682,9 +697,9 @@ async function main() {
     await writeProgressComment({ fullySurfaced: true });
     core.info('No new tier-3 issues to post. Done.');
     const reviewedSha = reviewComplete ? pr.headSha : lastReviewedSha;
-    await writeJobSummary({ findings, dropped, capped, config, seenCount: seenFingerprints.size, inputTokens, usage, costUsd, note, resolved: resolvedCount, callSiteAudit: mergedCallSiteAudit, confirmSuppressed: mergedConfirmSuppressed });
+    await writeJobSummary({ findings, dropped, capped, config, seenCount: seenFingerprints.size, inputTokens, usage, costUsd, note, resolved: resolvedCount, callSiteAudit: mergedCallSiteAudit, confirmSuppressed: mergedConfirmSuppressed, incomplete: !reviewComplete });
     await upsertStatus(
-      { posted: 0, findingsCount: 0, inputTokens, usage, costUsd, reviewedSha, verifiedSha, resolved: resolvedCount, cleared, maxClearedConcerns: config.maxClearedConcerns, clearedBlock: carriedCleared(reviewedSha, cleared) },
+      { posted: 0, findingsCount: 0, inputTokens, usage, costUsd, reviewedSha, verifiedSha, resolved: resolvedCount, cleared, maxClearedConcerns: config.maxClearedConcerns, clearedBlock: carriedCleared(reviewedSha, cleared), incomplete: !reviewComplete },
       banner,
     );
     return;
@@ -741,7 +756,7 @@ async function main() {
   // Only mark the commit reviewed if the agent finished AND every finding was surfaced.
   const reviewedSha = reviewComplete && fullySurfaced ? pr.headSha : lastReviewedSha;
   if (!reviewComplete) {
-    const why = result.interruptedReason ? `was interrupted (${result.interruptedReason})` : 'never landed an accepted submit_findings';
+    const why = result.interruptedReason ? `was interrupted (${result.interruptedReason})` : failure ? 'had a refusal' : 'never landed an accepted submit_findings';
     core.warning(`Tier 3 ${why}; not marking ${pr.headSha.slice(0, 7)} reviewed so a re-run resumes.`);
   }
 
