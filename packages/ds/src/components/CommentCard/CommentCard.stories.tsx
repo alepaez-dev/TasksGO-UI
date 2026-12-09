@@ -26,6 +26,7 @@ const replies: readonly CommentCardReply[] = [
     actor: JORDAN,
     timestamp: '1h ago',
     body: "Good point — let's go with fan-out. I'll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.",
+    accepted: false,
   },
 ];
 
@@ -38,12 +39,14 @@ interface CommentCardStoryArgs {
   mentions?: readonly string[];
   attachments?: readonly ActivityAttachment[];
   onOpenAttachment?: (index: number) => void;
+  avatarSize?: 'md' | 'lg';
   replies?: readonly CommentCardReply[];
+  onOpenThread?: () => void;
   reactions?: readonly ActivityReaction[];
   answeredBy?: ActivityActor;
   pinned?: boolean;
   onReply?: () => void;
-  onMarkAnswered?: () => void;
+  onAnswer?: () => void;
   onToggleReaction?: (emoji: string) => void;
   onPickerOpenChange?: (open: boolean) => void;
   onMore?: () => void;
@@ -64,6 +67,12 @@ const meta = {
   },
   argTypes: {
     kind: { control: 'inline-radio', options: ['comment', 'ask'] },
+    avatarSize: {
+      control: 'inline-radio',
+      options: ['md', 'lg'],
+      description:
+        'Gutter avatar size. `lg` on desktop; `md` matches the 28px marker the mobile timeline rows use.',
+    },
     mentions: { control: 'object' },
     query: { control: 'text' },
     pinned: { control: 'boolean' },
@@ -92,6 +101,24 @@ export const Default: Story = {
     onReply: () => {},
     onPickerOpenChange: () => {},
     onMore: () => {},
+  },
+};
+
+export const CompactAvatar: Story = {
+  decorators: [inFeed],
+  args: {
+    avatarSize: 'md',
+    reactions,
+    onReply: () => {},
+    onPickerOpenChange: () => {},
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The size the mobile feed uses, so the author name lines up with the 28px markers on timeline rows.',
+      },
+    },
   },
 };
 
@@ -124,6 +151,29 @@ export const AnsweredAsk: Story = {
   },
 };
 
+export const ThreadPreview: Story = {
+  decorators: [inFeed],
+  args: {
+    kind: 'ask',
+    actor: ALEX,
+    timestamp: '2h ago',
+    body: 'For the invalidation triggers, are we planning to use a fan-out pattern or direct subscription? Fan-out might be more resilient if we add more consumers later. @jordan',
+    answeredBy: JORDAN,
+    mentions: ['jordan'],
+    replies,
+    onReply: () => {},
+    onOpenThread: () => {},
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Passing `onOpenThread` collapses the replies that `AnsweredAsk` lists inline into one summary row that opens the thread. The handler is the switch — there is no separate display prop.',
+      },
+    },
+  },
+};
+
 export const OpenAsk: Story = {
   decorators: [inFeed],
   args: {
@@ -132,7 +182,7 @@ export const OpenAsk: Story = {
     timestamp: '40m ago',
     body: 'What TTL are we defaulting to for `/v1/assets`? QA needs a number to write the burst-threshold scenario against.',
     onReply: () => {},
-    onMarkAnswered: () => {},
+    onAnswer: () => {},
   },
 };
 

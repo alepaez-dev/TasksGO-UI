@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+  useActivityThreads,
+  type UseActivityThreads,
+} from './useActivityThreads';
+import {
   useActivityReactions,
   type UseActivityReactions,
   type UseActivityReactionsOptions,
@@ -32,7 +36,9 @@ export interface UseActivityStateOptions {
   viewer?: UseActivityReactionsOptions['viewer'];
 }
 
-export interface UseActivityState extends UseActivityReactions {
+export interface UseActivityState
+  extends UseActivityReactions, UseActivityThreads {
+  itemById: (itemId: string | null) => ActivityItem | null;
   segment: ActivitySegment;
   sort: ActivitySortDirection;
   query: string;
@@ -94,19 +100,39 @@ export function useActivityState({
   }, []);
 
   const reactions = useActivityReactions({ items: allItems, viewer });
+  const threads = useActivityThreads({ items: allItems });
+
+  const resolvedItems = useMemo(
+    () =>
+      allItems.map((item) =>
+        item.kind === 'event'
+          ? item
+          : { ...item, replies: threads.repliesOf(item.id) },
+      ),
+    [allItems, threads],
+  );
+
+  const itemById = useCallback(
+    (itemId: string | null): ActivityItem | null => {
+      if (itemId === null) return null;
+      return resolvedItems.find((item) => item.id === itemId) ?? null;
+    },
+    [resolvedItems],
+  );
 
   const indexed = useMemo(
-    () => allItems.map((item) => ({ item, index: buildSearchIndex(item) })),
-    [allItems],
+    () =>
+      resolvedItems.map((item) => ({ item, index: buildSearchIndex(item) })),
+    [resolvedItems],
   );
 
   const counts = useMemo<ActivitySegmentCounts>(
     () => ({
-      all: allItems.length,
-      comments: filterItems(allItems, 'comments').length,
-      events: filterItems(allItems, 'events').length,
+      all: resolvedItems.length,
+      comments: filterItems(resolvedItems, 'comments').length,
+      events: filterItems(resolvedItems, 'events').length,
     }),
-    [allItems],
+    [resolvedItems],
   );
 
   const matched = useMemo(() => {
@@ -119,7 +145,7 @@ export function useActivityState({
   }, [indexed, query]);
 
   const feed = useMemo(() => {
-    const ordered = sortItems(filterItems(allItems, segment), sort);
+    const ordered = sortItems(filterItems(resolvedItems, segment), sort);
     const nodes: readonly ActivityNode[] = grouped
       ? groupItems(ordered)
       : ordered.map((item) => ({ type: 'item', item }) as const);
@@ -132,7 +158,7 @@ export function useActivityState({
               : matched.has(node.item.id),
           );
     return withDividers(kept, { now });
-  }, [allItems, segment, matched, sort, now, grouped]);
+  }, [resolvedItems, segment, matched, sort, now, grouped]);
 
   const visibleIds = useMemo(() => idsOf(feed, matched), [feed, matched]);
 
@@ -219,7 +245,9 @@ export function useActivityState({
     matchCount: matched === null ? 0 : visibleIds.length,
     isEmpty: visibleIds.length === 0,
     addItem,
+    itemById,
     ...reactions,
+    ...threads,
     isGroupOpen,
     toggleGroup,
     visibleRowsOf,

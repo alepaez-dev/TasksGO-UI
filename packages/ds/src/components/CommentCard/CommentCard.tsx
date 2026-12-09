@@ -26,11 +26,11 @@ const bubbleClass = {
 } as const;
 
 type CommentCardKindState =
-  | { kind: 'comment'; answeredBy?: never; onMarkAnswered?: never }
+  | { kind: 'comment'; answeredBy?: never; onAnswer?: never }
   | {
       kind: 'ask';
       answeredBy?: ActivityActor;
-      onMarkAnswered?: () => void;
+      onAnswer?: () => void;
     };
 
 type CommentCardPinState =
@@ -47,7 +47,9 @@ export type CommentCardProps = CommentCardKindState &
     mentions?: readonly string[];
     attachments?: readonly ActivityAttachment[];
     onOpenAttachment?: (id: string) => void;
+    avatarSize?: 'md' | 'lg';
     replies?: readonly CommentCardReply[];
+    onOpenThread?: () => void;
     reactions?: readonly ActivityReaction[];
     onReply?: () => void;
     onToggleReaction?: (emoji: string) => void;
@@ -62,6 +64,7 @@ export interface CommentCardReply {
   readonly actor: ActivityActor;
   readonly body: string;
   readonly timestamp: ReactNode;
+  readonly accepted: boolean;
 }
 
 export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
@@ -72,15 +75,17 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
       body,
       timestamp,
       query = '',
+      avatarSize = 'lg',
       mentions,
       attachments = NO_ATTACHMENTS,
       onOpenAttachment,
       replies = [],
+      onOpenThread,
       reactions = [],
       answeredBy,
       pinned = false,
       onReply,
-      onMarkAnswered,
+      onAnswer,
       onToggleReaction,
       pickerOpen,
       onPickerOpenChange,
@@ -93,17 +98,24 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
     ref,
   ) => {
     const answered = kind === 'ask' && answeredBy !== undefined;
+    const previewed =
+      replies.find((entry) => entry.accepted) ?? replies[replies.length - 1];
 
     return (
       <li
         ref={ref}
         tabIndex={pinned ? -1 : undefined}
-        className={cn(styles.entry, pinned && styles.pinned, className)}
+        className={cn(
+          styles.entry,
+          avatarSize === 'md' ? styles.entryMd : styles.entryLg,
+          pinned && styles.pinned,
+          className,
+        )}
         {...rest}
       >
         {pinned && <span className={styles.srOnly}>Pinned</span>}
         <Avatar
-          size="lg"
+          size={avatarSize}
           variant="profile"
           initial={actor.initial}
           tint={actor.tint}
@@ -111,7 +123,12 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
           className={styles.avatar}
         />
         <div className={styles.main}>
-          <div className={styles.head}>
+          <div
+            className={cn(
+              styles.head,
+              avatarSize === 'md' ? styles.headMd : styles.headLg,
+            )}
+          >
             <span className={styles.author}>
               <HighlightedText text={actor.name} query={query} />
             </span>
@@ -189,7 +206,7 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                 onClick={onReply}
               >
                 <Icon name="reply" size="xs" />
-                {kind === 'ask' ? 'Reply to Ask' : 'Reply'}
+                {kind === 'ask' ? 'Comment' : 'Reply'}
               </button>
             )}
             {answered && (
@@ -199,14 +216,14 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
                 <HighlightedText text={answeredBy.name} query={query} />
               </span>
             )}
-            {kind === 'ask' && !answered && onMarkAnswered && (
+            {kind === 'ask' && !answered && onAnswer && (
               <button
                 type="button"
                 className={styles.footBtn}
-                onClick={onMarkAnswered}
+                onClick={onAnswer}
               >
                 <Icon name="check" size="xs" />
-                Mark as answered
+                Answer
               </button>
             )}
             <ReactionBar
@@ -218,7 +235,31 @@ export const CommentCard = forwardRef<HTMLLIElement, CommentCardProps>(
             />
           </div>
 
-          {replies.length > 0 && (
+          {replies.length > 0 && onOpenThread !== undefined && (
+            <button
+              type="button"
+              className={styles.replyPreview}
+              onClick={onOpenThread}
+            >
+              <Avatar
+                size="sm"
+                variant="profile"
+                initial={previewed.actor.initial}
+                tint={previewed.actor.tint}
+                aria-hidden="true"
+                aria-label=""
+              />
+              <span className={styles.replyPreviewText}>
+                <b>{previewed.actor.name}</b> {previewed.body}
+              </span>
+              <span className={styles.replyPreviewCount}>
+                {replies.length} {replies.length === 1 ? 'reply' : 'replies'}
+              </span>
+              <Icon name="chevron_right" size="xs" aria-hidden="true" />
+            </button>
+          )}
+
+          {replies.length > 0 && onOpenThread === undefined && (
             <ul aria-label="Replies" className={styles.replies}>
               {replies.map((reply) => (
                 <li key={reply.id} className={styles.reply}>

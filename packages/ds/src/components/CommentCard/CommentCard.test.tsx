@@ -57,27 +57,18 @@ describe('CommentCard', () => {
   });
 
   it('offers to resolve an open ask', async () => {
-    const onMarkAnswered = vi.fn();
-    render(
-      <CommentCard kind="ask" {...base} onMarkAnswered={onMarkAnswered} />,
-    );
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Mark as answered' }),
-    );
-    expect(onMarkAnswered).toHaveBeenCalledOnce();
+    const onAnswer = vi.fn();
+    render(<CommentCard kind="ask" {...base} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    expect(onAnswer).toHaveBeenCalledOnce();
   });
 
   it('does not offer to resolve an ask that is already answered', () => {
     render(
-      <CommentCard
-        kind="ask"
-        {...base}
-        answeredBy={ALEX}
-        onMarkAnswered={vi.fn()}
-      />,
+      <CommentCard kind="ask" {...base} answeredBy={ALEX} onAnswer={vi.fn()} />,
     );
     expect(
-      screen.queryByRole('button', { name: 'Mark as answered' }),
+      screen.queryByRole('button', { name: 'Answer' }),
     ).not.toBeInTheDocument();
   });
 
@@ -221,5 +212,121 @@ describe('CommentCard', () => {
       screen.queryByRole('button', { name: /pin/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByText('Pinned')).toBeInTheDocument();
+  });
+});
+
+describe('CommentCard reply preview', () => {
+  const thread = [
+    {
+      id: 'r1',
+      actor: ALEX,
+      body: '+1 for fan-out.',
+      timestamp: '1h 50m ago',
+      accepted: false,
+    },
+    {
+      id: 'r2',
+      actor: JORDAN,
+      body: "Good point — let's go with fan-out.",
+      timestamp: '1h ago',
+      accepted: true,
+    },
+    {
+      id: 'r3',
+      actor: ALEX,
+      body: 'Thanks all.',
+      timestamp: '45m ago',
+      accepted: false,
+    },
+  ];
+
+  it('keeps the thread inline when the caller cannot open one', () => {
+    render(<CommentCard kind="comment" {...base} replies={thread} />);
+    expect(screen.getByRole('list', { name: 'Replies' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /replies/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('collapses the thread to a preview when the caller can open one', () => {
+    render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        replies={thread}
+        onOpenThread={() => {}}
+      />,
+    );
+    expect(
+      screen.queryByRole('list', { name: 'Replies' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /3 replies/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('previews the accepted reply, not the latest', () => {
+    render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        replies={thread}
+        onOpenThread={() => {}}
+      />,
+    );
+    const preview = screen.getByRole('button', { name: /3 replies/i });
+    expect(preview).toHaveTextContent('Jordan D.');
+    expect(preview).toHaveTextContent('Good point');
+    expect(preview).not.toHaveTextContent('Thanks all.');
+  });
+
+  it('falls back to the latest reply when none is accepted', () => {
+    const chatter = thread.map((entry) => ({ ...entry, accepted: false }));
+    render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        replies={chatter}
+        onOpenThread={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: /3 replies/i }),
+    ).toHaveTextContent('Thanks all.');
+  });
+
+  it('opens the thread when the preview is tapped', async () => {
+    const onOpenThread = vi.fn();
+    render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        replies={thread}
+        onOpenThread={onOpenThread}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /3 replies/i }));
+    expect(onOpenThread).toHaveBeenCalledOnce();
+  });
+
+  it('says one reply in the singular', () => {
+    render(
+      <CommentCard
+        kind="comment"
+        {...base}
+        replies={[thread[0]]}
+        onOpenThread={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: /1 reply/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows no preview when there are no replies', () => {
+    render(<CommentCard kind="comment" {...base} onOpenThread={() => {}} />);
+    expect(
+      screen.queryByRole('button', { name: /repl/i }),
+    ).not.toBeInTheDocument();
   });
 });

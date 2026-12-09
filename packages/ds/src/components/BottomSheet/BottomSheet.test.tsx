@@ -49,6 +49,43 @@ describe('BottomSheet', () => {
     expect(screen.getByText('Hello sheet')).toBeInTheDocument();
   });
 
+  it('renders the footer as a sibling of the scrolling content', () => {
+    render(
+      <BottomSheet
+        open
+        onClose={vi.fn()}
+        aria-label="Test"
+        footer={<button type="button">Send</button>}
+      >
+        Hello sheet
+      </BottomSheet>,
+    );
+    const send = screen.getByRole('button', { name: 'Send' });
+    const content = screen.getByText('Hello sheet');
+    expect(content.contains(send)).toBe(false);
+    expect(send.parentElement?.previousElementSibling).toBe(content);
+  });
+
+  it('renders no footer element when none is given', () => {
+    render(
+      <BottomSheet open onClose={vi.fn()} aria-label="Test">
+        Hello sheet
+      </BottomSheet>,
+    );
+    const content = screen.getByText('Hello sheet');
+    expect(content.nextElementSibling).toBeNull();
+  });
+
+  it('treats a null footer as no footer, not an empty one', () => {
+    render(
+      <BottomSheet open onClose={vi.fn()} aria-label="Test" footer={null}>
+        Hello sheet
+      </BottomSheet>,
+    );
+    const content = screen.getByText('Hello sheet');
+    expect(content.nextElementSibling).toBeNull();
+  });
+
   it('renders a decorative handle', () => {
     render(
       <BottomSheet open onClose={vi.fn()} aria-label="Test">

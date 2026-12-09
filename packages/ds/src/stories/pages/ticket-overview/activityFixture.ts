@@ -30,6 +30,13 @@ const mike: ActivityActor = {
   kind: 'human',
   tint: '#7560C2',
 };
+const priya: ActivityActor = {
+  id: 'pk',
+  name: 'Priya K.',
+  initial: 'PK',
+  kind: 'human',
+  tint: '#9A5B3D',
+};
 const ci: ActivityActor = {
   id: 'ci',
   name: 'CI',
@@ -50,6 +57,38 @@ const alexReactor: ActivityReactor = { id: alex.id, name: alex.name };
 export const ACTIVITY_MENTIONS = ['jordan', 'alex', 'mike'];
 
 export const activityItems: readonly ActivityItem[] = [
+  {
+    kind: 'comment',
+    id: 'c0',
+    at: ago(600),
+    actor: alex,
+    body: 'Picking this up after the infra sync. Gateway hit ratio dropped to 41% overnight, so the TTL we shipped last sprint is the first thing I want to rule out.',
+    reactions: [
+      { emoji: '👀', count: 1, reactedByViewer: false, actors: [sam] },
+    ],
+    replies: [],
+    attachments: [],
+  },
+  {
+    kind: 'comment',
+    id: 'c0b',
+    at: ago(585),
+    actor: mike,
+    body: 'QA has the burst-threshold scenario drafted, but it is blocked until we settle on a default TTL. @jordan can you confirm a number once you are online?',
+    reactions: [],
+    replies: [],
+    attachments: [],
+  },
+  {
+    kind: 'comment',
+    id: 'c0c',
+    at: ago(570),
+    actor: jordan,
+    body: 'In the architecture review until midday. I will pick this up straight after and write up the invalidation options.',
+    reactions: [],
+    replies: [],
+    attachments: [],
+  },
   {
     kind: 'comment',
     id: 'c1',
@@ -104,16 +143,41 @@ export const activityItems: readonly ActivityItem[] = [
     at: ago(120),
     actor: alex,
     body: 'For the invalidation triggers, are we planning to use a fan-out pattern or direct subscription? Fan-out might be more resilient if we add more consumers later. @jordan',
-    answeredBy: jordan,
     reactions: [
       { emoji: '🙌', count: 1, reactedByViewer: false, actors: [sam] },
     ],
     replies: [
       {
         id: 'r1',
+        at: ago(110),
+        actor: mike,
+        body: '+1 for fan-out. If each consumer gets its own queue, QA can test a failed invalidation without touching the others.',
+        accepted: false,
+        attachments: [],
+      },
+      {
+        id: 'r2',
         at: ago(60),
         actor: jordan,
-        body: "Good point — let's go with fan-out. I'll update the specs to reflect an SNS topic that fans out to SQS queues for the cache-invalidation workers.",
+        body: "Good point — let's go with fan-out. I'll update the specs: one SNS topic fanning out to SQS queues for the cache-invalidation workers.",
+        accepted: true,
+        attachments: [],
+      },
+      {
+        id: 'r3',
+        at: ago(50),
+        actor: priya,
+        body: "Works for the CDN purge worker too. I'll subscribe it once the topic exists — @jordan can you share the topic name?",
+        accepted: false,
+        attachments: [],
+      },
+      {
+        id: 'r4',
+        at: ago(45),
+        actor: alex,
+        body: 'Thanks all — fan-out it is.',
+        accepted: false,
+        attachments: [],
       },
     ],
     attachments: [],

@@ -14,6 +14,7 @@ interface TimelineDividerStoryArgs {
   durationMs?: number;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   locale?: string;
+  inset?: 'spine' | 'none';
 }
 
 const YESTERDAY = '2026-01-13T09:12:00.000Z';
@@ -53,6 +54,12 @@ const meta = {
     locale: {
       control: 'select',
       options: ['en-US', 'en-GB', 'de-DE', 'ja-JP'],
+    },
+    inset: {
+      control: 'inline-radio',
+      options: ['spine', 'none'],
+      description:
+        'Left padding. `spine` clears the gutter a standalone timeline row reserves; `none` runs the rule full-bleed, which is what the badge-variant feeds use.',
     },
   },
   args: {
@@ -101,6 +108,18 @@ export const PreviousYear: Story = {
       description: {
         story:
           'Once a day falls outside the current year the heading names it, because `relative` is null this far back and two "Jan 13"s a year apart would otherwise be identical. `withDividers` decides this and reports it as `sameYear` — the component never reads the clock.',
+      },
+    },
+  },
+};
+
+export const FullBleed: Story = {
+  args: { inset: 'none' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'No gutter to clear, so the rule starts at the feed edge. Pair this with the `badge` variants of TimelineEvent and TimelineGroup, which carry no spine.',
       },
     },
   },

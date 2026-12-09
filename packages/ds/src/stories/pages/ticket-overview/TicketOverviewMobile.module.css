@@ -409,3 +409,12 @@
   font-family: var(--ds-font-family-sans);
   color: var(--ds-color-text-secondary);
 }
+
+.activityPanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: calc(-1 * var(--ds-space-scale-lg))
+    calc(-1 * var(--ds-space-scale-md)) calc(-1 * var(--ds-space-scale-md));
+}

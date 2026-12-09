@@ -27,11 +27,19 @@ type TimelineDividerVariant =
       headingLevel?: never;
     };
 
+type TimelineDividerInset = 'spine' | 'none';
+
 export type TimelineDividerProps = TimelineDividerVariant &
   Omit<HTMLAttributes<HTMLLIElement>, 'children' | 'type'> & {
     /** Overrides the host locale used to format a day heading. */
     locale?: string;
+    inset?: TimelineDividerInset;
   };
+
+const insetClass: Record<TimelineDividerInset, string> = {
+  spine: styles.insetSpine,
+  none: styles.insetNone,
+};
 
 const RELATIVE_LABELS = {
   today: 'Today',
@@ -77,6 +85,7 @@ export const TimelineDivider = forwardRef<HTMLLIElement, TimelineDividerProps>(
       headingLevel = 3,
       durationMs,
       locale,
+      inset = 'spine',
       className,
       ...rest
     },
@@ -99,6 +108,7 @@ export const TimelineDivider = forwardRef<HTMLLIElement, TimelineDividerProps>(
         ref={ref}
         className={cn(
           styles.divider,
+          insetClass[inset],
           isGap ? styles.gap : styles.dayDivider,
           className,
         )}

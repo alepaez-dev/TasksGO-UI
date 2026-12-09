@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildSearchIndex, matchesQuery, searchItems } from './searchItems';
-import { ALEX, CI, JORDAN, ask, comment, event } from './testFixtures';
+import { ALEX, CI, JORDAN, ask, comment, event, reply } from './testFixtures';
 
 describe('buildSearchIndex — the three searchable families', () => {
   it('puts author, body and reply text under discussion', () => {
@@ -13,6 +13,8 @@ describe('buildSearchIndex — the three searchable families', () => {
             at: '2026-01-14T12:00:00.000Z',
             actor: ALEX,
             body: 'fan-out',
+            accepted: false,
+            attachments: [],
           },
         ],
       }),
@@ -84,9 +86,10 @@ describe('searchItems', () => {
   });
 
   it('finds an ask by the name of whoever answered it', () => {
-    // "Mark as answered" sets answeredBy without leaving a reply, so the name
-    // shown in "Answered by Jordan D." is the only place Jordan appears.
-    const answered = ask(ALEX, 0, { id: 'q', answeredBy: JORDAN });
+    const answered = ask(ALEX, 0, {
+      id: 'q',
+      replies: [reply(JORDAN, 10, { body: 'fan-out', accepted: true })],
+    });
 
     expect([...searchItems([answered], 'jordan')]).toEqual(['q']);
   });

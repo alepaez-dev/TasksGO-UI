@@ -114,6 +114,8 @@ export function reply(
     at: at(minutes),
     actor,
     body: 'sounds good',
+    accepted: false,
+    attachments: [],
     ...overrides,
   };
 }

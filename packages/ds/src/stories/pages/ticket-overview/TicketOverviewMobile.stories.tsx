@@ -51,6 +51,15 @@ import {
   ticket,
 } from './shared';
 import headerLayoutStyles from '../../helpers/headerLayout.module.css';
+import { ActivityPanelMobile } from './ActivityPanelMobile';
+import { useActivityState } from './useActivityState';
+import {
+  ACTIVITY_MENTIONS,
+  ACTIVITY_NOW,
+  ACTIVITY_VIEWER,
+  ACTIVITY_VIEWER_ACTOR,
+  activityItems,
+} from './activityFixture';
 import styles from './TicketOverviewMobile.module.css';
 
 const TAB_ID_PREFIX = 'ticket-overview-mobile';
@@ -78,6 +87,12 @@ const CI_CLASS: Record<TicketCiStatus, string> = {
   passing: styles.ciPassing,
   failing: styles.ciFailing,
   running: styles.ciRunning,
+};
+
+const panelClass: Record<'dev' | 'qa' | 'activity', string> = {
+  dev: styles.devPanel,
+  qa: styles.tabPanelEmpty,
+  activity: styles.activityPanel,
 };
 
 function TicketOverviewMobileRender({
@@ -144,6 +159,21 @@ function TicketOverviewMobileRender({
     qaChecklist,
     qaFailedCount,
   } = useTicketOverviewState(scratchpadSeed, initialActiveTab);
+
+  const activity = useActivityState({
+    items: activityItems,
+    now: ACTIVITY_NOW,
+    viewer: ACTIVITY_VIEWER,
+  });
+  const [composerMode, setComposerMode] = useState<'comment' | 'ask'>(
+    'comment',
+  );
+  const [composerDraft, setComposerDraft] = useState('');
+  const postedCount = useRef(0);
+  const composerEditor = useMarkdownEditor({
+    value: composerDraft,
+    setValue: setComposerDraft,
+  });
   const activeProject = getProject('eng-core');
   const activeAssignee = getPerson(assignee);
   const activeReporter = getPerson(reporter);
@@ -405,9 +435,7 @@ function TicketOverviewMobileRender({
                 role="tabpanel"
                 id={getTabPanelId(TAB_ID_PREFIX, tabValue)}
                 aria-labelledby={getTabId(TAB_ID_PREFIX, tabValue)}
-                className={
-                  tabValue === 'dev' ? styles.devPanel : styles.tabPanelEmpty
-                }
+                className={panelClass[tabValue]}
               >
                 {tabValue === 'dev' ? (
                   <Scratchpad
@@ -436,6 +464,36 @@ function TicketOverviewMobileRender({
                     onBadgeOpenChange={scratchpad.onBadgeOpenChange}
                     onViewTask={openTaskDrawer}
                   />
+                ) : tabValue === 'activity' ? (
+                  <ActivityPanelMobile
+                    activity={activity}
+                    now={ACTIVITY_NOW}
+                    mentions={ACTIVITY_MENTIONS}
+                    composer={{
+                      actor: ACTIVITY_VIEWER_ACTOR,
+                      mode: composerMode,
+                      value: composerDraft,
+                      textareaRef: composerEditor.textareaRef,
+                      onModeChange: setComposerMode,
+                      onChange: setComposerDraft,
+                      onAction: composerEditor.applyAction,
+                      onSubmit: () => {
+                        const body = composerDraft.trim();
+                        if (body === '') return;
+                        activity.addItem({
+                          kind: composerMode,
+                          id: `posted-${postedCount.current++}`,
+                          at: ACTIVITY_NOW,
+                          actor: ACTIVITY_VIEWER_ACTOR,
+                          body,
+                          reactions: [],
+                          replies: [],
+                          attachments: [],
+                        });
+                        setComposerDraft('');
+                      },
+                    }}
+                  />
                 ) : (
                   'Nothing here yet.'
                 )}
@@ -444,7 +502,7 @@ function TicketOverviewMobileRender({
         </div>
       </div>
 
-      {activeTab !== 'dev' && (
+      {activeTab !== 'dev' && activeTab !== 'activity' && (
         <div className={styles.actionBar}>
           <Button
             variant="primary"
