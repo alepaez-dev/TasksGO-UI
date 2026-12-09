@@ -268,6 +268,13 @@ export const colors = {
     },
   },
 
+  board: {
+    cellBackground: 'rgba(15, 17, 21, 0.028)',
+    blockedBackground: 'rgba(220, 38, 38, 0.04)',
+    collapsedBackground: 'rgba(15, 17, 21, 0.02)',
+    collapsedHoverBackground: 'rgba(15, 17, 21, 0.05)',
+  },
+
   statusIcon: {
     backlog: '#888888',
     todo: '#6b7280',

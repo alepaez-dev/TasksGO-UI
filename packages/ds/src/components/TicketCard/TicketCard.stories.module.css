@@ -1,0 +1,15 @@
+.page {
+  padding: var(--ds-space-scale-lg);
+  background-color: var(--ds-color-surface-secondary);
+}
+
+.list {
+  width: 280px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.narrow {
+  width: 204px;
+}

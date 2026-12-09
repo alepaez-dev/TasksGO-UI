@@ -51,7 +51,7 @@ export const TicketTitleBlock = forwardRef<
     },
     ref,
   ) => {
-    const HeadingTag = HEADING_TAG[headingLevel];
+    const HeadingTag = HEADING_TAG[headingLevel] ?? 'h1';
     const hasMeta = (badges && badges.length > 0) || avatar != null;
     const editable = onTitleChange != null && onTitleEditingChange != null;
 

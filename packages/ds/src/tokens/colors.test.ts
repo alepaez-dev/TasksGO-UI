@@ -97,6 +97,20 @@ describe('avatar empty border', () => {
   });
 });
 
+describe('board backgrounds', () => {
+  it.each([
+    'cellBackground',
+    'blockedBackground',
+    'collapsedBackground',
+    'collapsedHoverBackground',
+  ] as const)('%s keeps secondary text at 4.5:1 over the page gray', (name) => {
+    const surface = blend(colors.board[name], colors.surface.secondary);
+    expect(contrast(colors.text.secondary, surface)).toBeGreaterThanOrEqual(
+      AA_NORMAL_TEXT,
+    );
+  });
+});
+
 describe('button quiet text', () => {
   it('keeps 4.5:1 on white and on the page gray', () => {
     for (const surface of [colors.surface.primary, colors.surface.secondary]) {

@@ -146,10 +146,22 @@ export {
   TicketRowHeader,
   type TicketRowProps,
   type TicketRowHeaderProps,
-  type TicketPerson,
-  type TicketQa,
 } from './components/TicketRow';
 export { TicketGroup, type TicketGroupProps } from './components/TicketGroup';
+export { TicketCard, type TicketCardProps } from './components/TicketCard';
+export {
+  BoardColumnHeader,
+  type BoardColumnHeaderProps,
+} from './components/BoardColumnHeader';
+export {
+  BoardLaneHeader,
+  type BoardLaneHeaderProps,
+} from './components/BoardLaneHeader';
+export {
+  BoardCell,
+  type BoardCellProps,
+  type BoardCellTone,
+} from './components/BoardCell';
 export { Sidebar, type SidebarProps } from './components/Sidebar';
 export {
   BottomTabBar,
@@ -243,6 +255,7 @@ export {
 export { EditToggle, type EditToggleProps } from './components/EditToggle';
 export type { DialogLifecycleProps, DialogPresentation } from './types/dialog';
 export type { EvidenceItem } from './types/evidence';
+export type { TicketPerson, TicketQa } from './types/ticket';
 export {
   ConfirmDialog,
   type ConfirmDialogProps,

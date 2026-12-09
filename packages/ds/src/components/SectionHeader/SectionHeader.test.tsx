@@ -23,6 +23,20 @@ describe('SectionHeader', () => {
     ).toBeInTheDocument();
   });
 
+  it('falls back to an h3 for a level outside its range', () => {
+    render(
+      <SectionHeader
+        // @ts-expect-error outside the typed levels
+        headingLevel={7}
+      >
+        Label
+      </SectionHeader>,
+    );
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Label' }),
+    ).toBeInTheDocument();
+  });
+
   it('forwards ref to the container div element', () => {
     const ref = createRef<HTMLDivElement>();
     render(<SectionHeader ref={ref}>Label</SectionHeader>);
